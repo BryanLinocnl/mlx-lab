@@ -1,0 +1,26 @@
+/target/
+__pycache__/
+*.py[cod]
+.DS_Store
+.env
+.env.*
+!*.env.example
+.venv/
+*.pem
+*.key
+*.safetensors
+*.gguf
+*.pt
+*.pth
+*.sqlite*
+*.db
+*.log
+/llm-v1/
+/parquet-v1/
+/.mlx-lab/
+/.mlx-hf-cache/
+/mlx-*/
+/vendor/llama.cpp/
+/exemplos/
+# Historical private planning notes (README documents the public version).
+/docs/app/

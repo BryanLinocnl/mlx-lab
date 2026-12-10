@@ -1,0 +1,1220 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MLX Lab · Bancada de treino</title>
+<script>document.documentElement.dataset.theme=localStorage.getItem('mlx-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0b0a;--panel:#111311;--panel2:#171a17;--line:#232723;--line2:#323832;
+  --text:#ecefe6;--muted:#8f978b;--dim:#5f665c;
+  --acc:#c8f25c;--acc-fg:#c8f25c;--acc-hover:#d6f97a;--acc-ink:#162004;--acc-soft:rgba(200,242,92,.12);--acc-edge:rgba(200,242,92,.3);
+  --amber:#f5b544;--cyan:#73d7e6;--coral:#ff7a63;
+  --glow1:rgba(200,242,92,.08);--glow2:rgba(115,215,230,.05);--grid:rgba(255,255,255,.028);--plotgrid:rgba(255,255,255,.03);
+  --topbg:rgba(10,11,10,.72);--glass:rgba(17,19,17,.7);--hover-line:#4a524a;--hover-bg:#1d211d;
+  --shadow:0 40px 120px rgba(0,0,0,.6);--backdrop:rgba(4,5,4,.72);--pop-shadow:0 18px 50px rgba(0,0,0,.55);
+  --sans:"Geist",ui-sans-serif,-apple-system,"SF Pro Text",sans-serif;
+  --mono:"Geist Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --r:14px;color-scheme:dark;
+}
+:root[data-theme=light]{
+  --bg:#f3f2ec;--panel:#ffffff;--panel2:#fbfbf7;--line:#e2e1d8;--line2:#cfcec3;
+  --text:#151713;--muted:#596056;--dim:#8a9085;
+  --acc:#c4ef4f;--acc-fg:#4b6b00;--acc-hover:#b5e43a;--acc-ink:#162004;--acc-soft:rgba(120,170,10,.1);--acc-edge:rgba(75,107,0,.35);
+  --amber:#a8670c;--cyan:#0b7f91;--coral:#c8402a;
+  --glow1:rgba(170,215,40,.22);--glow2:rgba(80,190,210,.12);--grid:rgba(20,30,10,.05);--plotgrid:rgba(20,30,10,.05);
+  --topbg:rgba(243,242,236,.8);--glass:rgba(255,255,255,.75);--hover-line:#b3b2a6;--hover-bg:#f1f1ea;
+  --shadow:0 30px 90px rgba(40,45,30,.22);--backdrop:rgba(220,220,210,.55);--pop-shadow:0 16px 44px rgba(40,45,30,.16);
+  color-scheme:light;
+}
+.theme{width:38px;height:38px;border-radius:10px;border:1px solid var(--line2);background:var(--panel2);display:grid;place-items:center;cursor:pointer;color:var(--muted)}
+.theme:hover{color:var(--text);border-color:var(--hover-line)}
+.theme .sun{display:none}:root[data-theme=light] .theme .sun{display:block}:root[data-theme=light] .theme .moon{display:none}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;font:15px/1.5 var(--sans);color:var(--text);
+  background:radial-gradient(1100px 520px at 8% -8%,var(--glow1),transparent 62%),radial-gradient(900px 500px at 100% 0,var(--glow2),transparent 60%);
+  -webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:44px 44px;mask-image:radial-gradient(ellipse at 50% 0,#000 20%,transparent 75%)}
+button,input,select{font:inherit;color:inherit}
+.mono{font-family:var(--mono)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 32px}
+
+/* ---------- topo ---------- */
+.top{position:sticky;top:0;z-index:5;backdrop-filter:blur(14px);background:var(--topbg);border-bottom:1px solid var(--line)}
+.top .wrap{height:64px;display:flex;align-items:center;gap:20px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:650;letter-spacing:-.4px;font-size:17px}
+.brand svg{flex:none}
+.tag{font:500 11px/1 var(--mono);color:var(--muted);border:1px solid var(--line2);border-radius:99px;padding:5px 8px;letter-spacing:.02em}
+.spacer{flex:1}
+.sync{display:flex;align-items:center;gap:8px;font:12px var(--mono);color:var(--muted)}
+.sync i{width:7px;height:7px;border-radius:50%;background:var(--acc-fg);animation:ping 2s infinite}
+.sync.off i{background:var(--coral);animation:none}
+.picker{position:relative}
+.picker-btn{display:flex;align-items:center;gap:10px;height:38px;min-width:210px;padding:0 10px 0 12px;background:var(--panel2);border:1px solid var(--line2);border-radius:10px;cursor:pointer;transition:border-color .15s,box-shadow .15s,background .15s}
+.picker-btn:hover{border-color:var(--hover-line)}
+.picker-btn[aria-expanded=true]{border-color:var(--acc-fg);box-shadow:0 0 0 3px var(--acc-soft)}
+.picker-btn>.icon{color:var(--muted)}
+.picker-btn .lbl{flex:1;min-width:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.picker-btn .chev{width:14px;height:14px;transition:transform .2s}
+.picker-btn[aria-expanded=true] .chev{transform:rotate(180deg);color:var(--acc-fg)}
+.menu{position:absolute;right:0;top:calc(100% + 8px);width:320px;padding:6px;background:var(--panel);border:1px solid var(--line2);border-radius:14px;box-shadow:var(--pop-shadow);z-index:20;
+  opacity:0;visibility:hidden;transform:translateY(-6px) scale(.98);transform-origin:top right;transition:opacity .16s,transform .16s,visibility 0s linear .16s}
+.menu.open{opacity:1;visibility:visible;transform:none;transition:opacity .16s,transform .16s}
+.menu-head{font:500 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);padding:10px 10px 8px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;padding:9px 10px;border:0;border-radius:10px;background:none;text-align:left;cursor:pointer;transition:background .12s}
+.opt:hover,.opt:focus-visible{background:var(--panel2);outline:none}
+.opt .ico{width:34px;height:34px;border-radius:9px;border:1px solid var(--line2);background:var(--bg);display:grid;place-items:center;color:var(--muted);flex:none}
+.opt[aria-selected=true] .ico{color:var(--acc-fg);border-color:var(--acc-edge)}
+.opt span{min-width:0;flex:1}
+.opt b{display:block;font-weight:600;font-size:14px}
+.opt small{display:block;font:12px var(--mono);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.opt .check{color:var(--acc-fg);opacity:0;transform:scale(.6);transition:opacity .15s,transform .15s}
+.opt[aria-selected=true] .check{opacity:1;transform:none}
+.opt[aria-disabled=true]{cursor:default}
+.opt[aria-disabled=true] b,.opt[aria-disabled=true] .ico{opacity:.5}
+.opt[aria-disabled=true]:hover{background:none}
+.opt-row{display:flex;align-items:center;gap:2px}
+.opt-row .opt{flex:1;min-width:0}
+.opt-edit{width:32px;height:32px;border:0;border-radius:8px;background:none;color:var(--dim);display:grid;place-items:center;cursor:pointer;flex:none;opacity:0;transition:opacity .12s,background .12s}
+.opt-row:hover .opt-edit,.opt-edit:focus-visible{opacity:1}
+.opt-edit:hover,.opt-edit:focus-visible{background:var(--panel2);color:var(--text);outline:none}
+@media(hover:none){.opt-edit{opacity:1}}
+.menu-sep{height:1px;background:var(--line);margin:6px 4px}
+.add-srv .ico{border-style:dashed;color:var(--acc-fg)}
+#server{width:min(620px,96vw)}
+.srv{display:flex;flex-direction:column;padding:28px 32px 24px}
+.srv .wz-head p{max-width:440px}
+.srv-body{padding:24px 0 8px}
+.row3{display:grid;grid-template-columns:1fr 110px;gap:12px}.row3.half{grid-template-columns:1fr 1fr}
+.field>span em{font-style:normal;text-transform:none;letter-spacing:0;color:var(--dim);margin-left:6px}
+.aliases{display:flex;flex-wrap:wrap;gap:6px;margin:-8px 0 20px;align-items:center}
+.aliases>small{font:12px var(--mono);color:var(--dim);margin-right:4px}
+.alias{font:12px var(--mono);height:28px;padding:0 10px;border-radius:99px;border:1px solid var(--line2);background:var(--panel2);cursor:pointer}
+.alias:hover{border-color:var(--acc-fg);color:var(--acc-fg)}
+.btn.danger{color:var(--coral)}.btn.danger:hover{background:color-mix(in srgb,var(--coral) 10%,transparent);border-color:transparent}
+.srv .wz-foot .alert{white-space:pre-wrap;font-size:12px;line-height:1.45}
+.srv-actions{display:flex;gap:8px;margin-left:auto}
+
+/* ---------- herói ---------- */
+.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:56px 0 30px}
+.eyebrow{font:500 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--acc-fg);display:flex;align-items:center;gap:10px;margin:0 0 16px}
+.eyebrow::before{content:"";width:18px;height:1px;background:currentColor}
+h1{margin:0;font-size:clamp(40px,6vw,68px);line-height:.95;letter-spacing:-.045em;font-weight:650}
+h1 sup{font:500 15px var(--mono);color:var(--muted);letter-spacing:0;margin-left:10px;vertical-align:super}
+.lede{color:var(--muted);max-width:520px;margin:16px 0 0;font-size:16px}
+
+/* ---------- botões ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:var(--panel2);cursor:pointer;font-weight:500;white-space:nowrap;transition:background .15s,border-color .15s,transform .15s}
+.btn:hover{border-color:var(--hover-line);background:var(--hover-bg)}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.4;cursor:default;transform:none}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:600}
+.btn.primary:hover{background:var(--acc-hover);border-color:var(--acc-hover)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+.btn.ghost:hover{color:var(--text);background:var(--panel2)}
+.btn.lg{height:46px;padding:0 20px;font-size:15px}
+.btn kbd{font:500 11px var(--mono);border:1px solid rgba(22,32,4,.3);border-radius:5px;padding:2px 6px;opacity:.7}
+.icon{width:16px;height:16px;flex:none}
+:focus-visible{outline:2px solid var(--acc-fg);outline-offset:2px}
+
+/* ---------- telemetria ---------- */
+.telemetry{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:var(--r);background:var(--glass);overflow:hidden}
+.tile{padding:20px 22px;border-right:1px solid var(--line);min-width:0}
+.tile:last-child{border-right:0}
+.label{font:500 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:14px;display:flex;justify-content:space-between;gap:8px}
+.value{font:500 26px/1.1 var(--mono);letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.value small{font-size:14px;color:var(--muted);letter-spacing:0}
+.sub{color:var(--muted);font-size:13px;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meter{height:4px;background:var(--line);border-radius:4px;margin-top:14px;overflow:hidden}
+.meter b{display:block;height:100%;width:0;background:var(--acc-fg);border-radius:4px;transition:width .6s}
+.meter.warn b{background:var(--amber)}.meter.hot b{background:var(--coral)}
+
+/* ---------- lista ---------- */
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:44px 0 16px}
+.section-head h2{margin:0;font-size:15px;font-weight:600;letter-spacing:-.01em}
+.counts{display:flex;gap:16px;font:12px var(--mono);color:var(--muted);flex-wrap:wrap}
+.counts span{display:flex;align-items:center;gap:7px}
+.counts i{width:6px;height:6px;border-radius:50%;background:var(--c)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding-bottom:80px}
+.alert{color:var(--coral);font:13px var(--mono);white-space:pre-wrap;margin:0}
+.alert:empty{display:none}
+.alert:not(:empty){margin-top:20px;padding:12px 16px;border:1px solid rgba(255,122,99,.3);background:rgba(255,122,99,.06);border-radius:10px}
+
+/* ---------- cartão ---------- */
+.card{--c:var(--muted);position:relative;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--r);padding:22px 22px 18px;display:flex;flex-direction:column;gap:16px;transition:border-color .2s;overflow:hidden}
+.card:hover{border-color:var(--line2)}
+.card::before{content:"";position:absolute;left:0;top:0;right:0;height:2px;background:var(--c);opacity:.0;transition:opacity .2s}
+.card[data-s=run]::before,.card[data-s=save]::before{opacity:.9}
+[data-s=run]{--c:var(--acc-fg)}[data-s=save]{--c:var(--amber)}[data-s=pause]{--c:var(--amber)}
+[data-s=done]{--c:var(--cyan)}[data-s=err]{--c:var(--coral)}[data-s=ready]{--c:var(--muted)}[data-s=off]{--c:var(--dim)}
+.card-top{display:flex;align-items:center;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:7px;font:500 12px/1 var(--mono);color:var(--c);background:color-mix(in srgb,var(--c) 11%,transparent);border:1px solid color-mix(in srgb,var(--c) 28%,transparent);padding:6px 10px;border-radius:99px}
+.pill i{width:6px;height:6px;border-radius:50%;background:currentColor}
+[data-s=run] .pill i{animation:ping 1.6s infinite;box-shadow:0 0 0 0 rgba(200,242,92,.6)}
+.chip{font:500 12px/1 var(--mono);color:var(--muted);border:1px solid var(--line2);padding:6px 9px;border-radius:99px}
+.pid{margin-left:auto;font:12px var(--mono);color:var(--dim)}
+.card h3{margin:0;font-size:21px;letter-spacing:-.025em;font-weight:600;line-height:1.2;overflow-wrap:anywhere}
+.path{font:12px var(--mono);color:var(--dim);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:rtl;text-align:left}
+.path bdi{direction:ltr}
+.figures{display:grid;grid-template-columns:auto 1fr auto;align-items:end;gap:18px}
+.big{font:500 34px/1 var(--mono);letter-spacing:-.05em}
+.big small{font-size:16px;color:var(--muted)}
+.fig-label{font:11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
+.fig-sub{font:12px var(--mono);color:var(--muted);margin-top:6px}
+.loss{text-align:right}
+.loss .big{color:var(--text)}
+.plot{position:relative;height:86px;border-radius:10px;background:repeating-linear-gradient(0deg,transparent 0 20px,var(--plotgrid) 20px 21px),var(--bg);border:1px solid var(--line);overflow:hidden}
+.plot svg{position:absolute;inset:0;width:100%;height:100%}
+.plot .empty-plot{position:absolute;inset:0;display:grid;place-items:center;font:12px var(--mono);color:var(--dim);padding:0 16px;text-align:center}
+.plot .scale{position:absolute;right:10px;top:8px;font:10px var(--mono);color:var(--dim)}
+.plot .scale.bottom{top:auto;bottom:8px}
+.bar{height:6px;border-radius:6px;background:var(--line);overflow:hidden}
+.bar b{display:block;height:100%;background:var(--c);border-radius:6px;transition:width .6s}
+.card-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:14px;border-top:1px solid var(--line)}
+.ago{font:12px var(--mono);color:var(--dim)}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.actions .btn{height:34px;padding:0 12px;font-size:14px}
+.callout{font:12px var(--mono);color:var(--coral);background:rgba(255,122,99,.06);border:1px solid rgba(255,122,99,.25);border-radius:9px;padding:10px 12px;margin:0;white-space:pre-wrap}
+
+/* ---------- vazio ---------- */
+.empty{grid-column:1/-1;display:grid;grid-template-columns:1fr 1.1fr;gap:40px;align-items:center;padding:44px;border:1px dashed var(--line2);border-radius:var(--r);background:var(--glass)}
+.empty h3{margin:0 0 10px;font-size:28px;letter-spacing:-.035em;font-weight:600}
+.empty p{color:var(--muted);margin:0 0 24px;max-width:420px}
+.steps-hint{display:flex;gap:18px;margin-top:28px;font:12px var(--mono);color:var(--dim);flex-wrap:wrap}
+.steps-hint b{color:var(--acc-fg);font-weight:500;margin-right:6px}
+.empty-art{border:1px solid var(--line);border-radius:12px;background:var(--bg);aspect-ratio:16/10;position:relative;overflow:hidden}
+.empty-art svg{width:100%;height:100%;display:block}
+
+/* ---------- diálogos ---------- */
+dialog{padding:0;border:1px solid var(--line2);border-radius:18px;background:var(--panel);color:var(--text);box-shadow:var(--shadow);max-height:92vh}
+dialog::backdrop{background:var(--backdrop);backdrop-filter:blur(4px)}
+dialog[open]{animation:rise .22s ease-out}
+#wizard{width:min(860px,96vw)}
+.wz{display:grid;grid-template-columns:240px 1fr;min-height:520px}
+.rail{background:var(--bg);border-right:1px solid var(--line);padding:26px 22px;display:flex;flex-direction:column;gap:6px}
+.rail .brand{font-size:14px;margin-bottom:26px}
+.rail ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.rail li{display:flex;align-items:center;gap:12px;padding:10px;border-radius:10px;color:var(--dim);font-size:14px}
+.rail li span{width:26px;height:26px;border-radius:50%;border:1px solid var(--line2);display:grid;place-items:center;font:500 12px var(--mono);flex:none}
+.rail li.now{color:var(--text);background:var(--panel2)}
+.rail li.now span{border-color:var(--acc-fg);color:var(--acc-fg)}
+.rail li.done{color:var(--muted)}
+.rail li.done span{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.rail .note{margin-top:auto;font:12px/1.5 var(--mono);color:var(--dim)}
+#setup{display:flex;flex-direction:column;padding:28px 32px 24px;min-width:0}
+.wz-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.wz-head h2{margin:6px 0 6px;font-size:28px;letter-spacing:-.035em;font-weight:600}
+.wz-head p{margin:0;color:var(--muted)}
+.wz-progress{height:2px;background:var(--line);margin:22px 0 4px;border-radius:2px;overflow:hidden}
+.wz-progress b{display:block;height:100%;background:var(--acc-fg);transition:width .3s}
+.wz-body{flex:1;padding:22px 0 8px}
+.field{display:block;margin:0 0 20px}
+.field>span{display:block;font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.input{width:100%;height:46px;background:var(--bg);border:1px solid var(--line2);border-radius:10px;padding:0 14px;transition:border-color .15s}
+.input:focus{outline:none;border-color:var(--acc-fg);box-shadow:0 0 0 3px var(--acc-soft)}
+.input.huge{height:60px;font-size:22px;letter-spacing:-.02em}
+.input.mono{font-size:14px}
+.hint{color:var(--dim);font-size:13px;margin:8px 0 0}
+.places{display:grid;gap:8px;margin-bottom:20px}
+.place{display:flex;align-items:center;gap:14px;text-align:left;width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line2);background:var(--panel2);cursor:pointer}
+.place:hover{border-color:var(--hover-line)}
+.place[aria-pressed=true]{border-color:var(--acc-fg);background:var(--acc-soft)}
+.place .ico{width:36px;height:36px;border-radius:9px;background:var(--bg);border:1px solid var(--line2);display:grid;place-items:center;color:var(--muted);flex:none}
+.place[aria-pressed=true] .ico{color:var(--acc-fg);border-color:var(--acc-edge)}
+.place b{display:block;font-weight:600;font-size:14px}
+.place small{display:block;font:12px var(--mono);color:var(--dim);overflow-wrap:anywhere}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.mode{position:relative;display:block;padding:16px;border-radius:12px;border:1px solid var(--line2);background:var(--panel2);cursor:pointer}
+.mode input{position:absolute;opacity:0}
+.mode b{display:block;font-weight:600;margin:12px 0 4px}
+.mode small{color:var(--muted);font-size:13px;line-height:1.4;display:block}
+.mode svg{color:var(--muted)}
+.mode:has(input:checked){border-color:var(--acc-fg);background:var(--acc-soft)}
+.mode:has(input:checked) svg{color:var(--acc-fg)}
+.mode:has(input:focus-visible){outline:2px solid var(--acc-fg);outline-offset:2px}
+.drop{display:flex;align-items:center;gap:14px;padding:16px;border-radius:12px;border:1px dashed var(--line2);background:var(--bg);cursor:pointer;transition:border-color .15s}
+.drop:hover,.drop.over{border-color:var(--acc-fg)}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.drop:has(input:focus-visible){outline:2px solid var(--acc-fg);outline-offset:2px}
+.drop .ico{width:40px;height:40px;border-radius:10px;border:1px solid var(--line2);display:grid;place-items:center;color:var(--acc-fg);flex:none}
+.drop b{display:block;font-weight:600;font-size:14px}
+.drop small{color:var(--dim);font-size:13px}
+.row2{display:grid;grid-template-columns:1fr 160px;gap:12px;align-items:end}
+.suffix{position:relative}
+.suffix .input{padding-right:70px}
+.suffix em{position:absolute;right:14px;top:50%;transform:translateY(-50%);font:normal 12px var(--mono);color:var(--dim)}
+.review{margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.review div{display:grid;grid-template-columns:150px 1fr;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.review div:last-child{border-bottom:0}
+.review dt{font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);padding-top:3px}
+.review dd{margin:0;overflow-wrap:anywhere}
+.notice{display:flex;gap:12px;margin-top:16px;padding:14px;border-radius:12px;background:var(--acc-soft);border:1px solid var(--acc-edge);color:var(--text);font-size:13px}
+.notice svg{color:var(--acc-fg);flex:none;margin-top:2px}
+.wz-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:18px;border-top:1px solid var(--line)}
+.wz-foot .alert{flex:1;margin:0;padding:0;border:0;background:none}
+.x{width:36px;height:36px;border-radius:10px;border:1px solid var(--line2);background:transparent;cursor:pointer;display:grid;place-items:center;color:var(--muted);flex:none}
+.x:hover{color:var(--text);background:var(--panel2)}
+#chat{width:min(560px,96vw)}
+.chat-head{display:flex;align-items:center;gap:12px;padding:18px 20px;border-bottom:1px solid var(--line)}
+.chat-head h2{margin:0;font-size:17px;letter-spacing:-.02em}
+.chat-head small{display:block;font:12px var(--mono);color:var(--dim)}
+.log{height:340px;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.log .hello{margin:auto;text-align:center;color:var(--dim);font:13px var(--mono);max-width:300px}
+.msg{max-width:80%;padding:10px 14px;border-radius:14px;font-size:14px;overflow-wrap:anywhere}
+.msg.me{align-self:flex-end;background:var(--acc);color:var(--acc-ink);border-bottom-right-radius:4px}
+.msg.bot{align-self:flex-start;background:var(--panel2);border:1px solid var(--line2);border-bottom-left-radius:4px}
+.msg.err{color:var(--coral)}
+.composer{display:flex;gap:8px;padding:14px;border-top:1px solid var(--line)}
+.composer .input{height:42px}
+
+@keyframes ping{0%{box-shadow:0 0 0 0 color-mix(in srgb,currentColor 55%,transparent)}70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.sync i{color:var(--acc-fg)}
+@keyframes rise{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+@media(max-width:980px){.telemetry{grid-template-columns:1fr 1fr}.tile:nth-child(2){border-right:0}.tile:nth-child(-n+2){border-bottom:1px solid var(--line)}.grid{grid-template-columns:1fr}.empty{grid-template-columns:1fr}}
+@media(max-width:720px){
+  .wrap{padding:0 16px}.top .wrap{gap:8px}.sync,.brand .tag{display:none}
+  .picker-btn{min-width:0;max-width:190px}.picker-btn>.icon:first-child{display:none}
+  .menu{width:min(300px,calc(100vw - 32px))}
+  .label span{display:none}
+  .section-head{flex-wrap:wrap;margin-top:36px}
+  .hero{flex-direction:column;align-items:flex-start;padding:36px 0 24px}
+  .hero .btn{width:100%}
+  .tile{padding:16px}.value{font-size:20px}
+  .empty{padding:26px}.empty h3{font-size:23px}
+  .wz{grid-template-columns:1fr;min-height:0}.rail{display:none}
+  .srv{padding:22px 18px 18px}.row3{grid-template-columns:1fr 90px}.row3.half{grid-template-columns:1fr;gap:0}.srv .wz-foot{flex-wrap:wrap}.srv .wz-foot .alert{flex-basis:100%;order:-1}
+  #setup{padding:22px 18px 18px}.input.huge{font-size:18px;height:54px}.wz-head h2{font-size:23px}
+  .modes,.row2{grid-template-columns:1fr}
+  .review div{grid-template-columns:1fr;gap:2px}
+  .figures{grid-template-columns:1fr auto}.figures .mid{display:none}
+}
+.resource{display:flex;align-items:center;gap:12px;padding:18px 14px}
+.resource .label{margin:0 0 5px;white-space:nowrap}
+.resource .sub{margin-top:4px;font-size:12px;white-space:nowrap;overflow:visible}
+.resource strong{font:500 22px/1 var(--mono)}
+.ring{flex:none;width:42px;height:42px;border-radius:50%;background:conic-gradient(var(--acc-fg) var(--fill,0%),var(--line) 0);mask:radial-gradient(circle,transparent 52%,black 55%)}
+@media(min-width:981px) and (max-width:1170px){
+  .telemetry{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tile:nth-child(2){border-right:0}.tile:nth-child(-n+2){border-bottom:1px solid var(--line)}
+}
+@media(max-width:620px){
+  .telemetry{grid-template-columns:1fr}
+  .telemetry .tile{border-right:0}
+  .telemetry .tile:not(:last-child){border-bottom:1px solid var(--line)}
+}
+.rail li.done svg{width:20px;height:20px;color:var(--acc-ink);stroke-width:2}
+.storage-step{display:grid;gap:20px;padding-bottom:16px}
+.storage-step .places,.storage-step .field,.storage-step .hint{margin:0}
+.storage-path{display:grid;gap:10px}
+.storage-path .btn{justify-self:start}
+/* Espaçamento único entre os campos, inclusive os condicionais. */
+.training-step{display:grid;gap:20px;padding-bottom:12px}
+.training-step > *,.training-step #baseLabel > *{margin:0}
+.training-step #baseLabel{display:grid;gap:20px}
+.training-step .row3.half{gap:20px 12px}
+.training-step .row3 .field{margin:0}
+.source-field .picker-btn{width:100%;max-width:none;height:46px;padding-inline:16px;gap:12px}
+.source-field .menu{width:100%;max-height:190px;overflow:auto}
+.source-field .menu.above{top:auto;bottom:calc(100% + 8px)}
+.source-field .opt{min-height:40px}
+.source-field .opt[aria-selected=true]{color:var(--acc-fg);background:var(--acc-soft)}
+.source-field .opt:focus-visible{outline:2px solid var(--acc-fg);outline-offset:-2px}
+.evaluation-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--bg)}
+.evaluation-summary>div{display:grid;gap:5px;min-width:0}.evaluation-summary strong{font:500 20px var(--mono)}.evaluation-summary small{color:var(--muted);font:12px var(--mono)}.evaluation-summary .fig-label{margin:0;line-height:1.4}
+@media(max-width:620px){.evaluation-summary{grid-template-columns:1fr}}
+.training-warning{color:var(--amber);background:color-mix(in srgb,var(--amber) 7%,transparent);border-color:color-mix(in srgb,var(--amber) 30%,transparent);line-height:1.5}
+</style>
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 16 16"><path d="M5 3.5v9l7-4.5z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 16 16"><path d="M5 3.5h2v9H5zM9 3.5h2v9H9z" fill="currentColor"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 16 16"><rect x="3.5" y="3.5" width="9" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="6" y="6" width="4" height="4" fill="currentColor"/><path d="M6 1.5v2M10 1.5v2M6 12.5v2M10 12.5v2M1.5 6h2M1.5 10h2M12.5 6h2M12.5 10h2" stroke="currentColor" stroke-width="1.3"/></symbol>
+  <symbol id="i-home" viewBox="0 0 16 16"><path d="M2.5 7.5 8 3l5.5 4.5V13a.5.5 0 0 1-.5.5H9.5v-3h-3v3H3a.5.5 0 0 1-.5-.5z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></symbol>
+  <symbol id="i-disk" viewBox="0 0 16 16"><rect x="2" y="4" width="12" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="11" cy="8" r="1" fill="currentColor"/><path d="M4.5 8h3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></symbol>
+  <symbol id="i-seed" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 16 16"><path d="M8 11V3M4.5 6.5 8 3l3.5 3.5M3 13h10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-info" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 7.2V11M8 5v.01" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="logo" viewBox="0 0 28 28"><rect x=".5" y=".5" width="27" height="27" rx="8" style="fill:var(--logo-bg,#151915);stroke:var(--line2)"/><path d="M5 18.5c2.2 0 2.6-9 4.8-9s2.4 6 4.4 6 2.2-8 4.3-8 1.8 11 4.5 11" fill="none" style="stroke:var(--acc)" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 16 16"><path d="m4.5 6.2 3.5 3.6 3.5-3.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 16 16"><path d="m3.5 8.4 3 3 6-6.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-server" viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="11" height="4.5" rx="1.3" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="2.5" y="9" width="11" height="4.5" rx="1.3" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M5 4.75h.01M5 11.25h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 16 16"><path d="M10.5 3.2l2.3 2.3L6 12.3l-3 .7.7-3z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 16 16"><path d="M13 9.6A5.5 5.5 0 1 1 6.4 3a4.4 4.4 0 0 0 6.6 6.6z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-msg-plus" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v6M9 10h6"/></g></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"/></g></symbol>
+  <symbol id="i-branch" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v12"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></g></symbol>
+  <symbol id="i-sparkles" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0l1.58 6.14a2 2 0 0 0 1.44 1.44l6.14 1.58a.5.5 0 0 1 0 .96l-6.14 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0z"/><path d="M20 3v4M22 5h-4M4 17v2M5 18H3"/></g></symbol>
+  <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7M12 19V5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-panel-right" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18"/></g></symbol>
+  <symbol id="i-panel-left" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></g></symbol>
+  <symbol id="i-paperclip" viewBox="0 0 24 24"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></g></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></g></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/></g></symbol>
+  <symbol id="i-audio" viewBox="0 0 24 24"><path d="M2 10v3M6 6v11M10 3v18M14 8v7M18 5v13M22 10v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-braces" viewBox="0 0 24 24"><path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-fn" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 17c2 0 2.8-1 2.8-2.8V10c0-2 1-3.3 3.2-3M9 11.2h5.7"/></g></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><path d="m4 17 6-6-6-6M12 19h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></g></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3M12 9v4M12 17h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7ZM14 2v4a2 2 0 0 0 2 2h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-text" viewBox="0 0 24 24"><path d="M4 7V4h16v3M9 20h6M12 4v16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<header class="top"><div class="wrap">
+  <div class="brand"><svg width="28" height="28"><use href="#logo"/></svg>MLX Lab<span class="tag">v0.1 · piloto</span></div>
+  <div class="spacer"></div>
+  <div class="sync" id="sync"><i></i><span id="syncText">Conectando…</span></div>
+  <button class="theme" id="theme" type="button" aria-label="Alternar tema claro/escuro"><svg class="icon moon"><use href="#i-moon"/></svg><svg class="icon sun"><use href="#i-sun"/></svg></button>
+  <div class="picker" id="picker">
+    <input type="hidden" id="machine" value="local">
+    <button type="button" class="picker-btn" id="pickerBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="pickerMenu"><svg class="icon"><use href="#i-cpu"/></svg><span class="lbl" id="pickerLabel">Neste computador</span><svg class="icon chev"><use href="#i-chev"/></svg></button>
+    <div class="menu" id="pickerMenu"></div>
+  </div>
+</div></header>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <p class="eyebrow">Bancada de treino</p>
+      <h1>Projetos<sup id="count">00</sup></h1>
+      <p class="lede">Treine e pós-treine modelos neste computador ou num servidor remoto. Pause quando precisar da máquina; retome do passo exato.</p>
+    </div>
+    <button class="btn primary lg" id="add"><svg class="icon"><use href="#i-plus"/></svg>Novo projeto<kbd>N</kbd></button>
+  </section>
+
+  <section class="telemetry" aria-label="Telemetria do executor">
+    <div class="tile"><div class="label">Executor</div><div class="value" id="host">…</div><div class="sub mono" id="system">—</div></div>
+    <div class="tile resource"><div class="ring" id="cpuRing" aria-hidden="true"></div><div><div class="label">CPU</div><strong id="cpuPercent">—</strong><div class="sub" id="cpuDetail">Aguardando medição…</div></div></div>
+    <div class="tile resource"><div class="ring" id="diskRing" aria-hidden="true"></div><div><div class="label">Disco do catálogo</div><strong id="diskPercent">—</strong><div class="sub" id="diskDetail">Aguardando medição…</div></div></div>
+    <div class="tile resource"><div class="ring" id="memRing" aria-hidden="true"></div><div><div class="label">Memória RAM</div><strong id="memPercent">—</strong><div class="sub" id="memDetail">Aguardando medição…</div></div></div>
+  </section>
+
+  <p class="alert" role="alert" id="error"></p>
+
+  <div class="section-head"><h2>Execuções</h2><div class="counts" id="counts"></div></div>
+  <section class="grid" id="projects"></section>
+</main>
+
+<dialog id="wizard" aria-labelledby="heading">
+  <div class="wz">
+    <aside class="rail">
+      <div class="brand"><svg width="24" height="24"><use href="#logo"/></svg>Novo projeto</div>
+      <ol id="rail"><li><span>1</span>Identidade</li><li><span>2</span>Armazenamento</li><li><span>3</span>Treino</li><li><span>4</span>Revisão</li></ol>
+      <p class="note">As escolhas ficam salvas enquanto você volta e avança.</p>
+    </aside>
+    <form id="setup" novalidate>
+      <div class="wz-head">
+        <div><p class="eyebrow" id="stepNo">Passo 1 de 4</p><h2 id="heading"></h2><p id="lead"></p></div>
+        <button type="button" class="x" id="close" aria-label="Fechar"><svg class="icon"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="wz-progress"><b id="wzBar"></b></div>
+      <div class="wz-body">
+        <section>
+          <label class="field"><span>Nome do projeto</span><input class="input huge" id="name" required maxlength="100" placeholder="Meu primeiro modelo de conversa" autocomplete="off"></label>
+          <p class="hint">Use um nome que diga o que o modelo deve aprender. Você o verá no painel e nos checkpoints.</p>
+        </section>
+        <section hidden class="storage-step">
+          <div class="places" id="places"></div>
+          <div class="storage-path">
+            <label class="field"><span>Caminho no executor</span><input class="input mono" id="root" placeholder="/Volumes/SSD/AXYOMA-Lab" autocomplete="off" spellcheck="false"></label>
+            <button type="button" class="btn" id="browse">Escolher pasta…</button>
+          </div>
+          <p class="hint">Se o caminho informado não existir, será criado ao confirmar o projeto. Dentro dele, o projeto ganha uma subpasta própria com dataset, manifesto e checkpoints.</p>
+        </section>
+        <section hidden class="training-step">
+          <div class="modes" role="radiogroup" aria-label="Modalidade">
+            <label class="mode"><input type="radio" name="mode" value="train" checked><svg width="24" height="24"><use href="#i-seed"/></svg><b>Treinar do zero</b><small>Pesos novos, aprendidos só com o seu dataset.</small></label>
+            <label class="mode"><input type="radio" name="mode" value="adapt"><svg width="24" height="24"><use href="#i-layers"/></svg><b>Pós-treinar</b><small>Parte de um checkpoint existente e o especializa.</small></label>
+          </div>
+          <div class="field source-field"><span id="engineTitle">Motor</span><div class="picker"><button type="button" id="engine" class="picker-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="engineMenu" aria-labelledby="engineTitle engineValue" value="conversa-softmax-v1"><span class="lbl" id="engineValue">Classificador de respostas</span><svg class="icon chev" aria-hidden="true"><use href="#i-chev"/></svg></button><div class="menu" id="engineMenu" role="listbox" aria-labelledby="engineTitle" hidden><button type="button" class="opt" role="option" tabindex="-1" value="conversa-softmax-v1"><span>Classificador de respostas</span><svg class="icon check" aria-hidden="true"><use href="#i-check"/></svg></button><button type="button" class="opt" role="option" tabindex="-1" value="transformer-causal-v1"><span>Transformer gerador de texto</span><svg class="icon check" aria-hidden="true"><use href="#i-check"/></svg></button></div></div></div>
+          <label class="field" id="repoField" hidden><span>Modelo base no Hugging Face</span><input class="input mono" id="modelRepo" placeholder="HuggingFaceTB/SmolLM2-135M-Instruct"></label>
+          <div class="field source-field" id="sizeField" hidden><span id="llmSizeTitle">Tamanho do modelo</span><div class="picker"><button type="button" id="llmSize" class="picker-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="llmSizeMenu" aria-labelledby="llmSizeTitle llmSizeValue" value="teste"><span class="lbl" id="llmSizeValue">Teste · 0,4 M parâmetros</span><svg class="icon chev" aria-hidden="true"><use href="#i-chev"/></svg></button><div class="menu" id="llmSizeMenu" role="listbox" aria-labelledby="llmSizeTitle" hidden><button type="button" class="opt" role="option" tabindex="-1" value="teste"><span>Teste · 0,4 M parâmetros</span><svg class="icon check" aria-hidden="true"><use href="#i-check"/></svg></button><button type="button" class="opt" role="option" tabindex="-1" value="pequeno"><span>Pequeno · 7 M parâmetros</span><svg class="icon check" aria-hidden="true"><use href="#i-check"/></svg></button><button type="button" class="opt" role="option" tabindex="-1" value="medio"><span>Médio · 34 M parâmetros</span><svg class="icon check" aria-hidden="true"><use href="#i-check"/></svg></button><button type="button" class="opt" role="option" tabindex="-1" value="grande"><span>Grande · 98 M parâmetros</span><svg class="icon check" aria-hidden="true"><use href="#i-check"/></svg></button></div></div></div>
+          <div class="row3 half" id="resourceFields" hidden>
+            <label class="field"><span>Threads de CPU</span><input class="input" type="number" id="threads" min="1" max="256" step="1" value="4"></label>
+            <label class="field"><span>Limite de exemplos <em>opcional</em></span><input class="input" type="number" id="maxExamples" min="2" step="1" placeholder="todos"></label>
+          </div>
+          <p class="hint" id="llmHint" hidden>O primeiro treino instala PyTorch em um ambiente isolado do executor. O gerador usa CPU; mais threads aceleram, mas disputam o processador com outros serviços. Do zero, o tamanho define a capacidade: o “Teste” serve só para validar o fluxo. Exemplos longos são preparados em janelas de até 512 tokens.</p>
+          <div id="baseLabel" hidden><div class="field source-field"><span id="baseSourceTitle">Checkpoint base</span><div class="picker">
+            <button type="button" id="baseSource" class="picker-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="baseSourceMenu" aria-labelledby="baseSourceTitle baseSourceValue" value="lab"><span class="lbl" id="baseSourceValue">Modelo do MLX Lab</span><svg class="icon chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
+            <div class="menu" id="baseSourceMenu" role="listbox" aria-labelledby="baseSourceTitle" hidden><button type="button" class="opt" role="option" tabindex="-1" value="lab"><span>Modelo do MLX Lab</span><svg class="icon check" aria-hidden="true"><use href="#i-check"/></svg></button><button type="button" class="opt" role="option" tabindex="-1" value="path"><span>Caminho no executor</span><svg class="icon check" aria-hidden="true"><use href="#i-check"/></svg></button><button type="button" class="opt" role="option" tabindex="-1" value="upload"><span>Arquivo local</span><svg class="icon check" aria-hidden="true"><use href="#i-check"/></svg></button><button type="button" class="opt" role="option" tabindex="-1" value="hub"><span>Hugging Face</span><svg class="icon check" aria-hidden="true"><use href="#i-check"/></svg></button></div>
+          </div></div>
+          <div class="base-models" id="baseModels"></div>
+          <input class="input field" aria-label="Caminho do checkpoint" id="base" placeholder="/caminho/checkpoint.json">
+          <input class="input field" aria-label="Checkpoint local" id="baseFile" type="file" accept=".json">
+          <input class="input field" aria-label="Link do checkpoint" id="baseUrl" placeholder="Link público do checkpoint.json"></div>
+          <div class="field source-field"><span id="dataSourceTitle">Dataset</span><div class="picker">
+            <button type="button" id="dataSource" class="picker-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="dataSourceMenu" aria-labelledby="dataSourceTitle dataSourceValue" value="demo"><span class="lbl" id="dataSourceValue">Conversas de exemplo</span><svg class="icon chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
+            <div class="menu" id="dataSourceMenu" role="listbox" aria-labelledby="dataSourceTitle" hidden><button type="button" class="opt" role="option" tabindex="-1" value="demo"><span>Conversas de exemplo</span><svg class="icon check" aria-hidden="true"><use href="#i-check"/></svg></button><button type="button" class="opt" role="option" tabindex="-1" value="upload"><span>Arquivo local</span><svg class="icon check" aria-hidden="true"><use href="#i-check"/></svg></button><button type="button" class="opt" role="option" tabindex="-1" value="hub"><span>Hugging Face</span><svg class="icon check" aria-hidden="true"><use href="#i-check"/></svg></button><button type="button" class="opt" role="option" tabindex="-1" value="https://huggingface.co/datasets/JuliaRezende521/imob-ai-intent-dataset-pt/resolve/main/data/train.jsonl"><span>Intenções imobiliárias · português</span></button><button type="button" class="opt" role="option" tabindex="-1" value="https://huggingface.co/datasets/cardiffnlp/tweet_sentiment_multilingual/resolve/main/data/portuguese/train.jsonl"><span>Sentimento de tweets · português</span></button><button type="button" class="opt" role="option" tabindex="-1" value="https://huggingface.co/datasets/valxntim/DiarioOficial-Contratos-BR-GT/resolve/main/base_a_objeto_menor.jsonl"><span>Diário Oficial · objeto do contrato</span></button><button type="button" class="opt" role="option" tabindex="-1" value="https://huggingface.co/datasets/valxntim/DiarioOficial-Contratos-BR-GT/resolve/main/base_b_extrato_menor.jsonl"><span>Diário Oficial · extrato</span></button></div>
+          </div></div>
+          <label class="drop" id="drop"><input type="file" id="file" accept=".jsonl,.json,.parquet"><span class="ico"><svg class="icon"><use href="#i-upload"/></svg></span><b id="fileName">Escolher dataset</b><small id="fileInfo"></small></label>
+          <input class="input field" aria-label="Link do dataset" id="dataUrl" placeholder="Link público do dataset ou arquivo específico">
+          <div class="field source-field"><span id="stopPolicyTitle">Quando parar o treino</span><div class="picker"><button type="button" id="stopPolicy" class="picker-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="stopPolicyMenu" aria-labelledby="stopPolicyTitle stopPolicyValue" value="learning"><span class="lbl" id="stopPolicyValue">Limite de aprendizado · validação</span><svg class="icon chev" aria-hidden="true"><use href="#i-chev"/></svg></button><div class="menu" id="stopPolicyMenu" role="listbox" aria-labelledby="stopPolicyTitle" hidden><button type="button" class="opt" role="option" tabindex="-1" value="learning"><span>Limite de aprendizado · validação</span><svg class="icon check" aria-hidden="true"><use href="#i-check"/></svg></button><button type="button" class="opt" role="option" tabindex="-1" value="epochs"><span>Número fixo de épocas</span><svg class="icon check" aria-hidden="true"><use href="#i-check"/></svg></button></div></div></div>
+          <label class="field" id="epochField" hidden><span>Quantidade de épocas</span><input class="input" type="number" id="epochCount" min="1" max="10000" step="1" value="5"></label>
+          <p class="hint" id="intentHint" hidden>Este dataset ensina 8 rótulos de intenção, não conversas livres nem chamadas de ferramentas.</p>
+          <p class="hint" id="stopHint"></p>
+          <p class="hint">JSONL, JSON ou Parquet com <code class="mono">pergunta/resposta</code>, <code class="mono">prompt/response</code>, <code class="mono">instruction/output</code>, <code class="mono">text/label</code> ou <code class="mono">messages</code>. </p>
+        </section>
+        <section hidden>
+          <dl class="review" id="review"></dl>
+          <div class="notice"><svg class="icon"><use href="#i-info"/></svg><span>O motor piloto aprende a escolher entre as respostas do dataset. O projeto é criado pausado; você inicia o treino pelo painel.</span></div>
+        </section>
+      </div>
+      <div class="wz-foot">
+        <button type="button" class="btn ghost" id="back">Voltar</button>
+        <p class="alert" role="alert" id="formError"></p>
+        <button class="btn primary" id="next">Avançar</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<dialog id="server" aria-labelledby="srvTitle">
+  <form class="srv" id="srvForm" novalidate>
+    <div class="wz-head">
+      <div><p class="eyebrow">Executor remoto</p><h2 id="srvTitle">Adicionar servidor</h2><p>Ao salvar, o painel instala ou atualiza o executor por SSH. O primeiro treino generativo prepara as dependências no servidor.</p></div>
+      <button type="button" class="x" id="srvClose" aria-label="Fechar"><svg class="icon"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="srv-body">
+      <label class="field"><span>Nome no painel</span><input class="input" id="srvName" maxlength="60" placeholder="Servidor de treino" autocomplete="off"></label>
+      <div class="row3">
+        <label class="field"><span>Endereço ou alias SSH</span><input class="input mono" id="srvHost" list="hostList" placeholder="203.0.113.10 ou treino" autocomplete="off" spellcheck="false"></label>
+        <label class="field"><span>Porta</span><input class="input mono" id="srvPort" type="number" min="1" max="65535" placeholder="22"></label>
+      </div>
+      <datalist id="hostList"></datalist>
+      <div class="aliases" id="srvAliasRow" hidden><small>Do seu ~/.ssh/config:</small><span id="srvAliases" style="display:contents"></span></div>
+      <div class="row3 half">
+        <label class="field"><span>Usuário <em>opcional</em></span><input class="input mono" id="srvUser" placeholder="ubuntu" autocomplete="off" spellcheck="false"></label>
+        <label class="field"><span>Chave privada <em>opcional</em></span><input class="input mono" id="srvKey" placeholder="~/.ssh/id_ed25519" autocomplete="off" spellcheck="false"></label>
+      </div>
+      <p class="hint">Em branco, usuário e chave vêm do ~/.ssh/config ou do padrão do ssh.</p>
+      <div class="notice"><svg class="icon"><use href="#i-info"/></svg><span>Só autenticação por chave: o painel não pede nem guarda senhas. Ao salvar, ele conecta, confere o Python 3.10+ e instala o executor em <code class="mono">~/mlx_lab</code> no servidor.</span></div>
+    </div>
+    <div class="wz-foot">
+      <button type="button" class="btn ghost danger" id="srvDelete" hidden>Remover</button>
+      <p class="alert" role="alert" id="srvError"></p>
+      <div class="srv-actions"><button type="button" class="btn ghost" id="srvCancel">Cancelar</button><button class="btn primary" id="srvSave">Testar e salvar</button></div>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="delDlg" aria-labelledby="delTitle">
+  <form class="srv del" id="delForm" novalidate>
+    <div class="wz-head">
+      <div><p class="eyebrow danger-eyebrow">Excluir modelo</p><h2 id="delTitle"></h2><p>O modelo sai do painel deste executor. Outros projetos, inclusive pós-treinos feitos a partir dele, não são afetados.</p></div>
+      <button type="button" class="x" id="delClose" aria-label="Fechar"><svg class="icon"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="srv-body">
+      <label class="del-check" id="delFilesRow"><input type="checkbox" id="delFiles"><span class="box"><svg class="icon"><use href="#i-check"/></svg></span><span class="check-text"><b>Excluir também os arquivos do modelo</b><small id="delPath"></small></span></label>
+      <div class="danger-note" id="delNote" hidden><svg class="icon"><use href="#i-alert"/></svg><span>A pasta será apagada permanentemente: dataset, checkpoints e histórico de treino. Não dá para desfazer.</span></div>
+      <p class="hint" id="delKeep"></p>
+    </div>
+    <div class="wz-foot">
+      <p class="alert" role="alert" id="delError"></p>
+      <div class="srv-actions"><button type="button" class="btn ghost" id="delCancel">Cancelar</button><button class="btn danger-solid" id="delGo"><svg class="icon"><use href="#i-trash"/></svg><span id="delGoText">Remover do painel</span></button></div>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="traceDlg" aria-labelledby="traceTitle" style="width:min(780px,94vw)">
+  <div class="srv"><div class="wz-head"><div><p class="eyebrow">Diagnóstico da inferência</p><h2 id="traceTitle">Inspetor de inferência</h2><p>Checkpoint, arquivos, parâmetros de execução e tokens. Não é uma atribuição causal de pesos.</p></div><button type="button" class="x" id="traceClose" aria-label="Fechar"><svg class="icon"><use href="#i-x"/></svg></button></div>
+  <div class="srv-body trace-body"><div id="traceSummary" class="trace-summary"></div><details class="st-group" open><summary>Arquivos, tensores e tokens <svg class="icon chev"><use href="#i-chev"/></svg></summary><pre class="json" id="traceInfo" style="max-height:38vh;overflow:auto"></pre></details></div>
+  <div class="wz-foot"><button type="button" class="btn" id="traceCopy">Copiar diagnóstico</button><button type="button" class="btn primary" id="traceExport">Exportar JSON</button></div></div>
+</dialog>
+<dialog id="toolDlg" aria-labelledby="toolTitle">
+  <form class="srv" id="toolForm" novalidate>
+    <div class="wz-head">
+      <div><p class="eyebrow" id="toolEyebrow">Ferramentas</p><h2 id="toolTitle">Declarações de funções</h2><p id="toolLead"></p></div>
+      <button type="button" class="x" id="toolClose" aria-label="Fechar"><svg class="icon"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="srv-body"><textarea class="code-input" id="toolText" spellcheck="false" aria-label="JSON"></textarea><div class="tool-names" id="toolNames"></div></div>
+    <div class="wz-foot">
+      <button type="button" class="btn ghost" id="toolExample">Inserir exemplo</button>
+      <p class="alert" role="alert" id="toolError"></p>
+      <div class="srv-actions"><button type="button" class="btn ghost" id="toolCancel">Cancelar</button><button class="btn primary">Salvar</button></div>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="lightbox" id="lightbox" aria-label="Imagem ampliada">
+  <img id="lbImg" alt="">
+  <div class="lb-bar"><span id="lbCap"></span><button type="button" class="icon-btn" id="lbDown" title="Baixar imagem" aria-label="Baixar imagem"><svg class="icon"><use href="#i-download"/></svg></button><button type="button" class="icon-btn" id="lbClose" title="Fechar" aria-label="Fechar"><svg class="icon"><use href="#i-x"/></svg></button></div>
+</dialog>
+
+<div class="studio" id="studio" hidden>
+  <header class="st-top">
+    <button type="button" class="icon-btn st-left-btn" id="stLeftBtn" title="Modelos" aria-label="Modelos"><svg class="icon"><use href="#i-panel-left"/></svg></button>
+    <button type="button" class="btn ghost st-back" id="stBack" title="Voltar aos projetos"><svg class="icon"><use href="#i-arrow-left"/></svg><span>Projetos</span></button>
+    <span class="st-sep"></span>
+    <div class="st-title"><p class="eyebrow">Playground</p><b id="stName">—</b></div>
+    <div class="spacer"></div>
+    <div class="st-telemetry" id="stTelemetry" aria-label="Utilização da máquina do modelo">
+      <div class="st-resource" id="cpuHeader" title="CPU: aguardando medição"><span class="ring" id="cpuHeaderRing" aria-hidden="true"></span><span class="st-resource-text"><span class="st-resource-label">CPU</span><strong id="cpuHeaderPercent">—</strong></span></div>
+      <div class="st-resource" id="diskHeader" title="Disco do catálogo: aguardando medição"><span class="ring" id="diskHeaderRing" aria-hidden="true"></span><span class="st-resource-text"><span class="st-resource-label">Disco</span><strong id="diskHeaderPercent">—</strong></span></div>
+      <div class="st-resource" id="memHeader" title="Memória RAM: aguardando medição"><span class="ring" id="memHeaderRing" aria-hidden="true"></span><span class="st-resource-text"><span class="st-resource-label">RAM</span><strong id="memHeaderPercent">—</strong></span></div>
+      <span class="st-telemetry-machine" id="stTelemetryMachine"></span>
+    </div>
+    <span class="st-exec"><i></i><span id="stExecName"></span></span>
+    <button type="button" class="icon-btn" id="stNew" title="Nova conversa" aria-label="Nova conversa"><svg class="icon"><use href="#i-msg-plus"/></svg></button>
+    <button type="button" class="icon-btn" id="stExport" title="Exportar conversa (JSON)" aria-label="Exportar conversa"><svg class="icon"><use href="#i-download"/></svg></button>
+    <button type="button" class="icon-btn" id="stRightBtn" aria-pressed="true" title="Configurações e canvas" aria-label="Configurações e canvas"><svg class="icon"><use href="#i-panel-right"/></svg></button>
+  </header>
+
+  <aside class="st-left" aria-label="Modelos">
+    <div class="st-search"><svg class="icon"><use href="#i-search"/></svg><input class="input" id="stSearch" placeholder="Buscar modelo" autocomplete="off" aria-label="Buscar modelo"></div>
+    <div class="st-label"><span>Modelos neste executor</span><span id="stCount">0</span></div>
+    <nav class="st-models" id="stModels"></nav>
+    <p class="st-left-foot">Cada modelo guarda a própria conversa e configuração neste navegador.</p>
+  </aside>
+  <div class="st-scrim" id="stScrim"></div>
+
+  <main class="st-main">
+    <div class="st-thread" id="stThread" aria-live="polite"></div>
+    <form class="st-composer" id="stComposer">
+      <div class="st-attach" id="stAttach" hidden></div>
+      <textarea id="stInput" rows="1" placeholder="Escreva um prompt…" aria-label="Mensagem"></textarea>
+      <div class="st-cbar">
+        <button type="button" class="icon-btn" id="stAttachBtn" title="Anexar" aria-label="Anexar"><svg class="icon"><use href="#i-paperclip"/></svg></button>
+        <input type="file" id="stFile" multiple hidden>
+        <button type="button" class="chip-btn" id="stToolsBtn"><svg class="icon"><use href="#i-wrench"/></svg>Ferramentas<em id="stToolsCount" hidden>0</em></button>
+        <span class="st-hint">↵ executar · ⇧↵ nova linha</span>
+        <span class="spacer"></span>
+        <button type="button" class="icon-btn" id="stMic" title="Gravar áudio" aria-label="Gravar áudio" hidden><svg class="icon"><use href="#i-mic"/></svg></button>
+        <button class="btn primary st-run" id="stRun"><svg class="icon"><use href="#i-arrow-up"/></svg><span>Executar</span></button>
+      </div>
+    </form>
+  </main>
+
+  <aside class="st-right" aria-label="Configurações">
+    <div class="st-tabs" role="tablist">
+      <button type="button" role="tab" aria-selected="true" data-pane="paneSettings"><svg class="icon"><use href="#i-sliders"/></svg>Execução</button>
+      <button type="button" role="tab" aria-selected="false" data-pane="paneCanvas"><svg class="icon"><use href="#i-code"/></svg>Canvas<em id="cvCount" hidden>0</em></button>
+    </div>
+    <div class="st-pane" id="paneSettings" role="tabpanel">
+      <section class="st-model-card" id="stModelCard"></section>
+      <details class="st-group" open id="grpSystem">
+        <summary><span>Instruções do sistema</span><span class="badge" id="sysBadge"></span><svg class="icon chev"><use href="#i-chev"/></svg></summary>
+        <div class="st-gbody"><textarea class="code-input sans" id="stSystem" placeholder="Ex.: Você é um assistente jurídico. Responda em português, de forma objetiva." aria-label="Instruções do sistema"></textarea></div>
+      </details>
+      <details class="st-group" open id="grpTools">
+        <summary><span>Ferramentas</span><span class="badge" id="toolsBadge"></span><svg class="icon chev"><use href="#i-chev"/></svg></summary>
+        <div class="st-gbody">
+          <div class="trow"><span class="tl"><b>Saída estruturada</b><small id="schemaInfo">Resposta em JSON por esquema</small></span><button type="button" class="link-btn" id="editSchema">Editar</button><button type="button" class="switch" role="switch" id="swStructured" aria-checked="false" aria-label="Saída estruturada"></button></div>
+          <div class="trow"><span class="tl"><b>Execução de código</b><small>O modelo roda o código que escreve</small></span><button type="button" class="switch" role="switch" id="swCode" aria-checked="false" aria-label="Execução de código"></button></div>
+          <div class="trow"><span class="tl"><b>Chamada de funções</b><small id="fnInfo">Nenhuma função declarada</small></span><button type="button" class="link-btn" id="editFns">Editar</button><button type="button" class="switch" role="switch" id="swFn" aria-checked="false" aria-label="Chamada de funções"></button></div>
+        </div>
+      </details>
+      <details class="st-group" open id="grpRuntime">
+        <summary><span>Motor de inferência</span><svg class="icon chev"><use href="#i-chev"/></svg></summary>
+        <div class="st-gbody"><div class="seg runtime-seg" role="group" aria-label="Motor de inferência"><button type="button" id="runtimeHF" aria-pressed="true">Transformers</button><button type="button" id="runtimeGGUF" aria-pressed="false">llama.cpp</button></div><p class="hint" id="runtimeHint"></p></div>
+      </details>
+      <details class="st-group" open id="grpSampling">
+        <summary><span>Amostragem</span><svg class="icon chev"><use href="#i-chev"/></svg></summary>
+        <div class="st-gbody">
+          <div class="srow" id="rowTemp"><div class="srow-head"><span>Temperatura</span><input class="num" id="stTempVal" type="number" min="0" max="2" step="0.05" aria-label="Temperatura"></div><input type="range" id="stTemp" min="0" max="2" step="0.05" aria-label="Temperatura"><small>0 escolhe sempre a resposta mais provável; valores altos sorteiam entre as alternativas.</small></div>
+          <div class="srow" id="rowRep"><div class="srow-head"><span>Penalidade de repetição</span><input class="num" id="stRepVal" type="number" min="1" max="2" step="0.05" aria-label="Penalidade de repetição"></div><input type="range" id="stRep" min="1" max="2" step="0.05" aria-label="Penalidade de repetição"><small>1 desliga. 1,2 evita frases em loop; valores altos podem prejudicar código.</small></div>
+          <div class="srow" id="rowTopK"><div class="srow-head"><span>Alternativas exibidas</span><input class="num" id="stTopKVal" type="number" min="1" max="20" step="1" aria-label="Alternativas exibidas"></div><input type="range" id="stTopK" min="1" max="20" step="1" aria-label="Alternativas exibidas"></div>
+          <div class="srow2">
+            <label class="srow" id="rowSeed"><span class="srow-head">Semente</span><input class="num full" id="stSeed" inputmode="numeric" placeholder="aleatória"></label>
+            <label class="srow" id="rowMax"><span class="srow-head">Máx. de tokens</span><input class="num full" id="stMax" inputmode="numeric" placeholder="sem limite"></label>
+          </div>
+          <label class="srow" id="rowStop"><span class="srow-head">Sequências de parada</span><input class="num full" id="stStopIn" placeholder="Digite e tecle Enter"></label>
+          <div class="stops" id="stStops"></div>
+          <button type="button" class="btn sm st-defaults" id="stDefaults"><svg class="icon"><use href="#i-refresh"/></svg>Restaurar padrões</button>
+        </div>
+      </details>
+    </div>
+    <div class="st-pane" id="paneCanvas" role="tabpanel" hidden>
+      <div class="cv-head">
+        <div class="cv-files picker" id="cvFiles">
+          <button class="picker-btn" type="button" id="cvPicker" aria-haspopup="listbox" aria-expanded="false" aria-controls="cvMenu" aria-label="Escolher arquivo do canvas"><span class="lbl" id="cvPickerLabel">Sem arquivos</span><svg class="icon chev"><use href="#i-chev"/></svg></button>
+          <div class="menu" id="cvMenu" role="listbox" aria-label="Arquivos do canvas"></div>
+        </div>
+        <div class="seg"><button type="button" id="cvCode" aria-pressed="true">Código</button><button type="button" id="cvPrev" aria-pressed="false">Prévia</button></div>
+        <button type="button" class="icon-btn" id="cvCopy" title="Copiar" aria-label="Copiar"><svg class="icon"><use href="#i-copy"/></svg></button>
+        <button type="button" class="icon-btn" id="cvDown" title="Baixar arquivo" aria-label="Baixar arquivo"><svg class="icon"><use href="#i-download"/></svg></button>
+      </div>
+      <div class="cv-body" id="cvBody"></div>
+    </div>
+  </aside>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+const KEY={'Treinando':'run','Salvando':'save','Pausado':'pause','Concluído':'done','Erro':'err','Pronto':'ready','Pasta indisponível':'off'};
+const nf=new Intl.NumberFormat('pt-BR');
+const pf=new Intl.NumberFormat('pt-BR',{style:'percent',minimumFractionDigits:1,maximumFractionDigits:1});
+const df=(v,d=2)=>v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const gib=b=>df(b/2**30,1);
+const TITLES=[['Como vai se chamar?','Um nome curto para reconhecer o projeto no painel.'],['Onde guardar os arquivos?','Escolha um destino na máquina que vai executar o treino.'],['Configure o treino','Escolha a modalidade e a origem dos dados.'],['Revise e crie','Confira tudo antes de criar a pasta do projeto.']];
+let step=0,selected,folders=[],lastView='',skew=0;
+
+function h(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n}
+function icon(id,cls='icon'){const s=document.createElementNS(NS,'svg');s.setAttribute('class',cls);const u=document.createElementNS(NS,'use');u.setAttribute('href','#'+id);s.append(u);return s}
+function ago(t){const s=Math.max(0,Date.now()/1000+skew-t);if(s<10)return'agora';if(s<60)return'há '+Math.floor(s)+' s';if(s<3600)return'há '+Math.floor(s/60)+' min';if(s<86400)return'há '+Math.floor(s/3600)+' h';return'há '+Math.floor(s/86400)+' d'}
+const previousCpu=new Map();
+function ring(id,fraction,detail){
+  const node=$(id+'Ring');
+  const value=Number.isFinite(fraction)?Math.round(Math.max(0,Math.min(1,fraction))*100)+'%':'—';
+  node.style.setProperty('--fill',value==='—'?'0%':value);
+  $(id+'Percent').textContent=value;
+  $(id+'Detail').textContent=detail;
+  const header=$(id+'Header');
+  $(id+'HeaderRing').style.setProperty('--fill',value==='—'?'0%':value);
+  $(id+'HeaderPercent').textContent=value;
+  const label={cpu:'CPU',disk:'Disco do catálogo',mem:'Memória RAM'}[id];
+  header.title=label+' · '+value+' · '+detail;
+  header.setAttribute('aria-label',header.title);
+}
+function resetHeaderTelemetry(detail){
+  for(const id of ['cpu','disk','mem'])ring(id,null,detail);
+  $('stTelemetry').dataset.off='true';
+
+}
+
+
+async function call(url,opts={}){
+  const r=await fetch(url,{...opts,headers:{'Content-Type':'application/json','X-MLX-Lab':'1'}});
+  const t=await r.text();if(!r.ok)throw Error(t||('Erro '+r.status));
+  const data=JSON.parse(t);if(data.error)throw Error(data.error);return data;
+}
+const api=payload=>call('/api/'+$('machine').value,{method:'POST',body:JSON.stringify(payload)});
+
+const HOVER={id:null,fx:0};
+let PROJECTS=[];
+const bytes=b=>b<1024?b+' B':b<1048576?df(b/1024,1)+' KB':b<1073741824?df(b/1048576,1)+' MB':df(b/1073741824,2)+' GB';
+function shortSource(v){
+  if(!v)return'não registrado';
+  const m=v.match(/huggingface\.co\/(?:datasets\/)?([^/]+\/[^/]+)\/(?:resolve|blob)\/[^/]+\/(.+)$/);
+  return m?m[1]+' · '+m[2].split('/').at(-1):v.startsWith('/')?v.split('/').slice(-2).join('/'):v;
+}
+function svgEl(tag,attrs){const n=document.createElementNS(NS,tag);for(const[k,v]of Object.entries(attrs))n.setAttribute(k,v);return n}
+
+// Older active workers publish one point at a time. Retain those readings
+// until the server publishes a checkpoint, without inventing missing samples.
+const liveCurveCache=new Map();
+function mergeLiveCurves(projects,machine){
+  return projects.map(p=>{
+    const key=machine+':'+p.id,live=p.progress;
+    if(!live||!['Treinando','Salvando'].includes(p.status)){
+      liveCurveCache.delete(key);return p;
+    }
+    const last=liveCurveCache.get(key);
+    const current=Number.isFinite(live.step)?live.step:p.step;
+    const points=new Map(last&&current>=last.step&&p.step>=last.checkpoint?last.points:[]);
+    for(const step of points.keys())if(step<=p.step)points.delete(step);
+    for(const q of [...(live.history||[]),[live.step,live.ema]]){
+      if(Number.isFinite(q[0])&&Number.isFinite(q[1])&&q[0]>p.step&&q[0]<=current)points.set(q[0],q[1]);
+    }
+    const pending=[...points].sort((a,b)=>a[0]-b[0]);
+    liveCurveCache.set(key,{step:current,checkpoint:p.step,points:pending});
+    return {...p,live_history:pending};
+  });
+}
+
+function plot(p){
+  const box=h('div','plot'),ev=p.evals||[],per=p.per_epoch||0,pts=p.history||[];
+  const train=pts.length?[...pts]:ev.map(e=>[e[1],e[2]]);
+  const pending=p.live_history||[];
+  for(const point of pending)if(point[0]>(train.at(-1)?.[0]??0))train.push(point);
+  if(p.progress?.ema!=null&&p.progress.step>(train.at(-1)?.[0]??0))train.push([p.progress.step,p.progress.ema]);
+  const valMap=new Map(ev.map(e=>[e[1],[e[1],e[3],e[4]]]));
+  for(const point of p.val_history||[])valMap.set(point[0],point);
+  const val=[...valMap.values()].sort((a,b)=>a[0]-b[0]);
+  if(!train.length&&!val.length){box.append(h('div','empty-plot',p.status==='Concluído'?'Treino curto demais para desenhar a curva.':p.step?'Coletando pontos da curva…':p.status==='Treinando'?'Aguardando a primeira medição de perda…':'A curva aparece depois dos primeiros passos.'));return box}
+  // Real step coordinates for both series. Keep the detailed curve throughout training.
+  const series=[{name:pts.length||pending.length?'treino · média móvel':'treino · época',k:'var(--c)',points:train,area:true}];
+  if(val.length)series.push({name:'validação',k:'var(--amber)',points:val});
+  const all=series.flatMap(s=>s.points.map(q=>q[1])),L=v=>Math.log10(Math.max(v,1e-6));
+  const low=all.reduce((a,b)=>Math.min(a,b)),high=all.reduce((a,b)=>Math.max(a,b));
+  let lo=L(low),hi=L(high);if(hi-lo<1e-6){hi+=.1;lo-=.1}
+  const x0=Math.min(...series.map(s=>s.points[0][0])),x1=Math.max(x0+1,...series.map(s=>s.points.at(-1)[0]));
+  const FX=step=>.015+(step-x0)/(x1-x0)*.97,FY=v=>.1+(1-(L(v)-lo)/(hi-lo))*.72;
+  function displayPoints(points){
+    if(points.length<=1200)return points;
+    // Preserve spikes and valleys when the line has far more points than pixels.
+    const out=[points[0]],size=Math.ceil((points.length-2)/599);
+    for(let i=1;i<points.length-1;i+=size){
+      const block=points.slice(i,Math.min(i+size,points.length-1));
+      let low=block[0],high=block[0];
+      for(const q of block){if(q[1]<low[1])low=q;if(q[1]>high[1])high=q}
+      out.push(...(low===high?[low]:[low,high].sort((a,b)=>a[0]-b[0])));
+    }
+    out.push(points.at(-1));return out;
+  }
+  const W=1000,H=100,svg=svgEl('svg',{viewBox:`0 0 ${W} ${H}`,preserveAspectRatio:'none'}),gid='g'+(p.id||'x');
+  svg.innerHTML=`<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".24"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>`;
+  for(const s of series){
+    const points=displayPoints(s.points);
+    const d=points.map((q,i)=>(i?'L':'M')+(FX(q[0])*W).toFixed(1)+' '+(FY(q[1])*H).toFixed(1)).join(' ');
+    const g=svgEl('g',{});g.style.color=s.k;
+    if(s.area)g.append(svgEl('path',{d:`${d} L${(FX(points.at(-1)[0])*W).toFixed(1)} ${H} L${(FX(points[0][0])*W).toFixed(1)} ${H} Z`,fill:`url(#${gid})`}));
+    g.append(svgEl('path',{d,fill:'none',stroke:'currentColor','stroke-width':'1.6','vector-effect':'non-scaling-stroke','stroke-linejoin':'round'}));
+    if(points.length===1)g.append(svgEl('circle',{cx:FX(points[0][0])*W,cy:FY(points[0][1])*H,r:3,fill:'currentColor'}));
+    svg.append(g);
+  }
+  const leg=h('div','legend');series.forEach(s=>{const sp=h('span'),i=h('i');i.style.setProperty('--k',s.k);sp.append(i,document.createTextNode(s.name));leg.append(sp)});
+  box.append(svg,leg,h('span','scale',df(high,3)+' · log'),h('span','scale bottom',df(low,4)));
+  const best=ev.find(e=>e[0]===p.best_epoch);
+  if(best){const b=h('i','best');b.style.left=FX(best[1])*100+'%';b.style.top=FY(best[3])*100+'%';b.title='Melhor época: '+p.best_epoch;box.append(b)}
+  const guide=h('i','guide'),tipEl=h('div','tip'),dots=series.map(s=>{const d=h('i','hdot');d.style.setProperty('--k',s.k);return d});
+  const hide=()=>{guide.hidden=tipEl.hidden=true;dots.forEach(d=>d.hidden=true)};
+  const show=fx=>{
+    const target=x0+(fx-.015)/.97*(x1-x0);
+    const near=arr=>arr.reduce((best,q)=>Math.abs(q[0]-target)<Math.abs(best[0]-target)?q:best,arr[0]);
+    const t=near(train),v=val.length?near(val):null,atVal=v&&Math.abs(FX(v[0])-fx)<.012;
+    const step=atVal?v[0]:t[0],X=FX(step)*100;
+    guide.style.left=X+'%';guide.hidden=false;
+    const tr=atVal?train.reduce((r,q)=>Math.abs(q[0]-step)<Math.abs(r[0]-step)?q:r,train[0]):t;
+    dots[0].style.left=FX(tr[0])*100+'%';dots[0].style.top=FY(tr[1])*100+'%';dots[0].hidden=false;
+    if(dots[1]){dots[1].hidden=!atVal;if(atVal){dots[1].style.left=FX(v[0])*100+'%';dots[1].style.top=FY(v[1])*100+'%'}}
+    const rows=[[per?'Época '+df(step/per,3):'Passo '+nf.format(step),per?'passo '+nf.format(step):''],[pts.length?'Treino · média móvel':'Perda · treino',df(tr[1],4),'var(--c)']];
+    const e=atVal?ev.find(e=>e[1]===v[0]):null;
+    if(e){
+      rows[0]=['Época '+e[0],'passo '+nf.format(e[1])+(e[0]===p.best_epoch?' · melhor':'')];
+      rows.push(['Perda · treino (época)',df(e[2],4)],['Perda · validação',df(e[3],4),'var(--amber)']);
+      const exact=p.exact_evals?.find(x=>x[0]===e[0]);if(exact)rows.push(['Rótulo completo',pf.format(exact[1])]);
+      rows.push([p.engine==='transformer-causal-v1'?'Acerto/token · val.':'Acerto · validação',pf.format(e[4])],[p.engine==='transformer-causal-v1'?'Acerto/token · treino':'Acerto · treino',pf.format(e[5])]);
+    }else if(atVal){
+      rows.push(['Perda · validação',df(v[1],4),'var(--amber)']);
+      if(v[2]!=null)rows.push([p.engine==='transformer-causal-v1'?'Acerto/token · val.':'Acerto · validação',pf.format(v[2])]);
+    }
+    tipEl.replaceChildren(...rows.map(([a,b,k])=>{const r=h('div','tr'),l=h('span');if(k){const sw=h('i');sw.style.setProperty('--k',k);l.append(sw)}l.append(document.createTextNode(a));r.append(l,h('b','',b));return r}));
+    tipEl.hidden=false;
+    const max=Math.max(4,box.clientWidth-tipEl.offsetWidth-4);
+    tipEl.style.left=Math.max(4,Math.min(max,X/100*box.clientWidth+(X>52?-tipEl.offsetWidth-12:12)))+'px';
+    tipEl.style.right='auto';
+  };
+  hide();box.append(guide,...dots,tipEl);
+  box.addEventListener('pointermove',e=>{const r=box.getBoundingClientRect();HOVER.id=p.id;HOVER.fx=(e.clientX-r.left)/r.width;show(HOVER.fx)});
+  box.addEventListener('pointerleave',()=>{HOVER.id=null;hide()});
+  if(p.id&&HOVER.id===p.id)show(HOVER.fx);
+  return box;
+}
+
+function card(p){
+  const s=KEY[p.status]||'ready',a=h('article','card'),busy=['Treinando','Salvando'].includes(p.status);a.dataset.s=s;
+  const top=h('div','card-top'),pill=h('span','pill');pill.append(h('i'),document.createTextNode(p.status));top.append(pill);
+  if(p.mode)top.append(h('span','chip',p.mode==='adapt'?'Pós-treino':'Do zero'));
+  if(p.id)top.append(h('span','pid','#'+p.id.slice(0,6)));
+  const ident=h('div','ident');ident.append(h('h3','',p.name));const path=h('div','path');path.title=p.path;path.append(h('bdi','',p.path));ident.append(path);
+  const acts=h('div','actions'),foot=h('div','card-foot');
+  const add=(label,ico,cls,fn,title)=>{const b=h('button','btn '+cls);b.type='button';b.append(icon(ico));if(label)b.append(document.createTextNode(label));
+    if(title){b.title=title;if(!label)b.setAttribute('aria-label',title)}
+    b.onclick=async()=>{b.disabled=true;try{await fn()}catch(e){$('error').textContent=e.message}finally{b.disabled=false}};acts.append(b);return b};
+  if(p.missing||!p.id){
+    a.append(top,ident,h('p','callout','Reconecte o volume ou restaure a pasta para ver este projeto.'));
+    if(p.id)add('Remover do painel','i-trash','ghost danger',()=>openDelete(p));
+    foot.append(h('span','ago','Pasta não encontrada'),acts);a.append(foot);return a;
+  }
+  const lin=h('dl','lineage');
+  [['Dataset',shortSource(p.dataset_label),p.dataset_label],p.mode==='adapt'?['Base',shortSource(p.base_label),p.base_label]:null,
+   p.data_report?['Dados',nf.format(p.data_report.train)+' treino · '+nf.format(p.data_report.validation)+' val.',nf.format(p.data_report.source_rows??p.data_report.train)+' registros de origem']:null,
+   p.data_report?.long_examples!=null?['Contexto',nf.format(p.data_report.long_examples)+' longos · '+nf.format(p.data_report.windows)+' janelas','Janelas de até '+p.data_report.context+' tokens; respostas longas são segmentadas automaticamente.']:null,
+   ['Arquivos',p.size!=null?bytes(p.size):'—'],p.created?['Criado',new Date(p.created*1000).toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric'})]:null]
+    .filter(Boolean).forEach(([k,v,t])=>{const d=h('div'),dd=h('dd','',v);if(t)dd.title=t;d.append(h('dt','',k),dd);lin.append(d)});
+  ident.append(lin);
+  const stats=h('div','stats'),per=p.per_epoch||0,done=p.status==='Concluído',live=p.progress,stepShown=Math.max(p.step,live?.step??0),f=p.total==null?null:done?1:stepShown/p.total;
+  const stat=(label,big,sub,cls='')=>{const d=h('div','stat '+cls),t=h('div','fig-sub',sub);t.title=sub;d.append(h('div','fig-label',label),big,t);stats.append(d)};
+  if(p.auto&&per){
+    const big=h('div','big',df(stepShown/per,3));big.append(h('small','',p.total==null?' · auto':' / '+Math.round(p.total/per)));
+    stat('Época',big,nf.format(stepShown)+' passos · '+nf.format(per)+' por época');
+    const latestVal=p.val_history?.at(-1);
+    stat('Validação',h('div','big',p.best_loss==null?(latestVal?df(latestVal[1],4):'—'):df(p.best_loss,4)),
+      p.best_exact!=null?'rótulo completo '+pf.format(p.best_exact)+' · época '+p.best_epoch:p.best_acc!=null?(p.engine==='transformer-causal-v1'?'acerto/token ':'acerto ')+pf.format(p.best_acc)+' · época '+p.best_epoch:p.best_loss!=null?'melhor perda na validação':latestVal?'última medição · passo '+nf.format(latestVal[0]):'primeira medição no passo '+nf.format(Math.ceil(per/4)));
+  }else{
+    stat('Progresso',h('div','big',pf.format(f)),nf.format(stepShown)+' / '+nf.format(p.total)+' passos');
+    stat('Perda · média',h('div','big',p.ema==null?'—':df(p.ema,4)),p.engine==='transformer-causal-v1'?'Geração por token':p.answers+' respostas');
+  }
+  const w=h('div','stat wide'),bar=h('div','bar'),fill=h('b');if(f!==null){fill.style.width=(f*100)+'%';bar.append(fill)}else{bar.hidden=true}
+  const line=p.reason?p.reason+(p.best_epoch?` · pesos da época ${p.best_epoch} restaurados`:''):
+    busy?(live?.phase?live.phase+(live.window?' · janela '+live.window:'')+' · checkpoint no passo '+nf.format(p.step):!p.step&&p.engine==='transformer-causal-v1'?(p.data_report?.context?'Dados preparados · aguardando primeiro checkpoint':'Inicializando modelo · aguardando primeiro checkpoint'):p.auto?'Validação automática'+(p.total==null?' · sem teto':'')+(p.stale!=null?' · '+p.stale+'/'+p.patience+' épocas sem ganho significativo':''):'Treinando'):
+    done?'Limite de épocas atingido':p.step?'Pausado · retoma do passo '+nf.format(p.step):'Pronto para iniciar';
+  const sub=h('div','fig-sub',line);sub.title=line;w.append(bar,sub);stats.append(w);
+  if(live?.ema!=null){const note=h('div','fig-sub','Perda atual: '+df(live.ema,4)+(stepShown>p.step?' · ainda não salva no checkpoint':''));stats.append(note)}
+  const chart=h('div','chart');chart.append(h('div','fig-label',((p.evals||[]).length||(p.val_history||[]).length)?'Perda por passo · treino × validação':'Curva de perda'),plot(p));
+  const body=h('div','card-body');body.append(ident,stats,chart);a.append(top,body);
+  if(p.evaluation){const m=p.evaluation;const box=h('div','evaluation-summary');for(const [k,label] of [['validation','Validação · resposta completa'],['external','Teste externo'],['regression','Casos de regressão']]){if(!m[k]?.total)continue;const n=h('div');n.append(h('span','fig-label',label),h('strong','',pf.format(m[k].correct/m[k].total)),h('small','',m[k].correct+' / '+m[k].total+' corretos'));box.append(n)}a.append(box)}
+  if(p.warning&&!done)a.append(h('p','callout training-warning',p.warning));
+  if(p.continuation_note)a.append(h('p','fig-sub',p.continuation_note));
+  if(p.error)a.append(h('p','callout',p.error));
+  const when=h('span','ago','Atualizado '+ago(live?.updated??p.updated));when.dataset.t=live?.updated??p.updated;
+  if(['Pronto','Erro','Pausado'].includes(p.status))add(p.step?'Retomar':'Iniciar','i-play','primary',async()=>{await api({action:'start',id:p.id});lastView='';await refresh()});
+  if(p.status==='Treinando')add('Pausar','i-pause','',async()=>{await api({action:'pause',id:p.id});lastView='';await refresh()});
+  if(done)add('Continuar treino','i-play','primary',async()=>{await api({action:'continue',id:p.id});lastView='';await refresh()},p.auto?'Retomar com o estado de otimização salvo, sem teto de épocas':'Treinar mais uma época');
+  if(p.step>0&&['Treinando','Pausado','Erro'].includes(p.status))add('Encerrar treino','i-stop','',async()=>{await api({action:'finish',id:p.id});lastView='';await refresh()},'Salvar e preservar o melhor checkpoint');
+  add('Playground','i-sparkles','',()=>openPlayground(p.id),busy?'Pause ou encerre o treino para usar o Playground':'Testar o modelo').disabled=busy;
+  const pt=add('Pós-treinar','i-branch','',()=>openWizard(p),!p.step?'Treine o modelo antes de pós-treinar':busy?'Pause ou espere o treino terminar':'Novo projeto que parte deste checkpoint');
+  pt.disabled=!p.step||busy;
+  const del=add('','i-trash','ghost danger icon-only',()=>openDelete(p),busy?'Pause o treino antes de excluir':'Excluir modelo');del.disabled=busy;
+  foot.append(when,acts);a.append(foot);return a;
+}
+
+function emptyState(){
+  const e=h('div','empty'),txt=h('div');
+  txt.append(h('p','eyebrow','Nada por aqui ainda'),h('h3','','A bancada está vazia'),h('p','','Crie um projeto para treinar um modelo de conversa e acompanhar a curva de perda em tempo real. Você pode pausar a qualquer momento.'));
+  const b=h('button','btn primary lg');b.append(icon('i-plus'),document.createTextNode('Criar primeiro projeto'));b.onclick=openWizard;txt.append(b);
+  const hint=h('div','steps-hint');[['01','Nome'],['02','Pasta'],['03','Dados'],['04','Treino']].forEach(([n,t])=>{const s=h('span');s.append(h('b','',n),document.createTextNode(t));hint.append(s)});txt.append(hint);
+  const art=h('div','empty-art');const A='style="stroke:var(--acc-fg)"',T='style="fill:var(--dim)" font-family="ui-monospace,monospace" font-size="11"';art.innerHTML=`<svg viewBox="0 0 400 250" aria-hidden="true"><defs><linearGradient id="ea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--acc-fg);stop-opacity:.22"/><stop offset="1" style="stop-color:var(--acc-fg);stop-opacity:0"/></linearGradient></defs><g style="stroke:var(--line)">${[50,100,150,200].map(y=>`<line x1="0" x2="400" y1="${y}" y2="${y}"/>`).join('')}${[80,160,240,320].map(x=>`<line y1="0" y2="250" x1="${x}" x2="${x}"/>`).join('')}</g><path d="M20 40 C70 45 90 150 150 165 S260 190 380 200 L380 250 L20 250Z" fill="url(#ea)"/><path d="M20 40 C70 45 90 150 150 165 S260 190 380 200" fill="none" ${A} stroke-width="2" stroke-dasharray="5 6"/><circle cx="20" cy="40" r="4" style="fill:var(--acc-fg)"/><text x="28" y="232" ${T}>passo 0</text><text x="300" y="232" ${T}>passo N</text><text x="28" y="28" ${T}>perda</text></svg>`;
+  e.append(txt,art);return e;
+}
+
+function draw(list){
+  PROJECTS=list;window.pgOnList?.(list);if($('wizard').open&&!$('baseModels').hidden)baseModels();
+  const c=$('projects');c.replaceChildren(...(list.length?list.map(card):[emptyState()]));
+  $('count').textContent=String(list.length).padStart(2,'0');
+  const tally={};list.forEach(p=>tally[p.status]=(tally[p.status]||0)+1);
+  $('counts').replaceChildren(...Object.entries(tally).map(([k,n])=>{const s=h('span');s.dataset.s=KEY[k]||'ready';s.append(h('i'),document.createTextNode(n+' '+k.toLowerCase()));return s}));
+}
+
+async function refresh(){
+  const m=$('machine').value;
+  try{
+    const d=await api({action:'list'});if(m!==$('machine').value)return;
+    skew=d.now?d.now-Date.now()/1000:0;const nf2=d.folders||[];if(JSON.stringify(nf2)!==JSON.stringify(folders)){folders=nf2;if($('wizard').open)places()}
+    $('host').textContent=d.host;$('system').textContent=[d.system,d.python&&'Python '+d.python].filter(Boolean).join(' · ');
+    if(m==='local')LOCAL.sub=d.host+' · '+d.system;
+    const ticks=d.cpu_ticks,prev=previousCpu.get(m);
+    const busy=ticks&&prev&&ticks[1]>prev[1]&&ticks[0]>=prev[0]?(ticks[0]-prev[0])/(ticks[1]-prev[1]):null;
+    previousCpu.set(m,ticks);
+    ring('cpu',busy,d.cpu+' CPUs · carga (1 min) '+df(d.load));
+    ring('disk',d.disk?1-d.free/d.disk:null,gib(d.free)+' GiB livres de '+gib(d.disk)+' GiB');
+    const available=Number.isFinite(d.available)&&d.memory;
+    ring('mem',available?1-d.available/d.memory:null,available?gib(d.available)+' GiB disponíveis de '+gib(d.memory)+' GiB':'Disponibilidade desconhecida');
+    $('stTelemetry').dataset.off='false';
+    $('error').textContent='';$('sync').className='sync';$('syncText').textContent='Ao vivo · '+d.host;
+    const projects=mergeLiveCurves(d.projects,m);const v=JSON.stringify(projects);if(v!==lastView){draw(projects);lastView=v}
+    document.querySelectorAll('.ago[data-t]').forEach(n=>n.textContent='Atualizado '+ago(+n.dataset.t));
+  }catch(e){if(m!==$('machine').value)return;previousCpu.delete(m);resetHeaderTelemetry('Sem conexão com o executor');$('error').textContent=e.message;$('sync').className='sync off';$('syncText').textContent='Sem conexão'}
+}
+
+/* ---------- onboarding ---------- */
+const mode=()=>document.querySelector('input[name=mode]:checked').value;
+const rootKey=machine=>'mlx-last-root:'+machine;
+function savedRoot(machine=$('machine').value){
+  try{return localStorage.getItem(rootKey(machine))||''}catch{return ''}
+}
+function rememberRoot(path,machine=$('machine').value){
+  const value=path.trim();if(!value)return;
+  try{localStorage.setItem(rootKey(machine),value)}catch{}
+}
+function setRoot(path){
+  $('root').value=path;rememberRoot(path);sync();
+}
+function parentPath(path){return path.slice(0,path.lastIndexOf('/'))||'/'}
+function initialRoot(from){
+  if(from)return parentPath(from.path);
+  const remembered=savedRoot();if(remembered)return remembered;
+  const recent=PROJECTS.find(p=>!p.missing&&p.path);
+  return recent?parentPath(recent.path):folders.at(-1)||'';
+}
+function places(){
+  const box=$('places');box.replaceChildren();
+  folders.forEach((f,i)=>{const b=h('button','place');b.type='button';const home=i===0;
+    const ico=h('span','ico');ico.append(icon(home?'i-home':'i-disk'));const t=h('span');t.style.minWidth='0';
+    t.append(h('b','',home?'Pasta pessoal':(f.split('/').filter(Boolean)[1]||f)+(f.endsWith('AXYOMA-Lab')?' · AXYOMA-Lab':'')),h('small','',f));
+    b.append(ico,t);b.onclick=()=>setRoot(f);box.append(b)});
+  sync();
+}
+function sync(){$('places').querySelectorAll('.place').forEach(b=>b.setAttribute('aria-pressed',String(b.querySelector('small').textContent===$('root').value.trim())))}
+function review(){
+  const rows=[['Projeto',$('name').value.trim()],['Destino',$('root').value.trim()],['Modalidade',mode()==='adapt'?'Pós-treino de checkpoint':'Treino do zero']];
+  rows.push(['Motor',$('engineValue').textContent]);
+  if(isLLM()){if(mode()==='train')rows.push(['Tamanho',$('llmSizeValue').textContent]);rows.push(['Recursos',$('threads').value+' threads · '+($('maxExamples').value?nf.format(+$('maxExamples').value)+' exemplos':'todos os exemplos')])}
+  if(mode()==='adapt')rows.push(['Checkpoint base',isLLM()?baseModel?.name||$('modelRepo').value:sourceName('base')]);
+  rows.push(['Dataset',sourceName('data')],['Parada',$('stopPolicy').value==='epochs'?$('epochCount').value+' épocas':'Por validação · aviso de parada, sem teto']);
+  $('review').replaceChildren(...rows.map(([k,v])=>{const d=h('div');d.append(h('dt','',k),h('dd','',v));return d}));
+}
+function screen(){
+  document.querySelectorAll('.wz-body>section').forEach((s,i)=>{s.hidden=i!==step;s.querySelectorAll('input').forEach(x=>x.disabled=i!==step)});
+  $('rail').querySelectorAll('li').forEach((li,i)=>{li.className=i<step?'done':i===step?'now':'';li.firstElementChild.replaceChildren(i<step?icon("i-check"):String(i+1))});
+  $('stepNo').textContent=`Passo ${step+1} de 4`;$('heading').textContent=TITLES[step][0];$('lead').textContent=TITLES[step][1];
+  $('wzBar').style.width=((step+1)/4*100)+'%';$('back').style.visibility=step?'visible':'hidden';
+  $('next').textContent=step===3?'Criar projeto':'Avançar';$('formError').textContent='';
+  if(step===3)review();
+  const first=document.querySelector('.wz-body>section:not([hidden]) input:not([type=radio]):not([type=file])');if(first)setTimeout(()=>first.focus(),30);
+}
+function sourceName(kind){
+  const src=$(kind+'Source').value;
+  if(src.startsWith('https://'))return $(kind+'SourceValue').textContent;
+  if(src==='hub')return $(kind+'Url').value.trim();
+  if(src==='upload')return $(kind==='data'?'file':'baseFile').files[0]?.name;
+  if(src==='lab')return baseModel?baseModel.name+' (#'+baseModel.id.slice(0,6)+')':'';
+  return src==='demo'?'10 conversas de exemplo':$('base').value.trim();
+}
+function isLLM(){return $('engine').value==='transformer-causal-v1'}
+function sources(){
+  const generative=isLLM(), adapt=mode()==='adapt', fixed=$('stopPolicy').value==='epochs';
+  $('baseLabel').hidden=!adapt||generative;
+  $('llmHint').hidden=!generative;
+  $('sizeField').hidden=!generative||adapt;
+  $('resourceFields').hidden=!generative;
+  $('repoField').hidden=!adapt||!generative||!!baseModel;
+  $('epochField').hidden=!fixed;
+  $('stopHint').textContent=fixed?'Cada época percorre todos os exemplos. Os pesos finais são os da última época.':
+    'Reserva exemplos para validação e recupera os pesos da melhor época. Sem teto de épocas. Quando a melhora desacelerar, será exibido um aviso. Você decide quando encerrar.';
+  $('baseModels').hidden=$('baseSource').value!=='lab';if(!$('baseModels').hidden)baseModels();
+  $('base').hidden=$('baseSource').value!=='path';
+  $('baseFile').hidden=$('baseSource').value!=='upload';
+  $('baseUrl').hidden=$('baseSource').value!=='hub';
+  $('drop').hidden=$('dataSource').value!=='upload';
+  $('dataUrl').hidden=$('dataSource').value!=='hub';
+  $('intentHint').textContent=generative?'Este dataset contém rótulos de intenção. O classificador é recomendado; no Transformer, o rótulo completo será avaliado por geração real.':'Classificação de 8 intenções. O modelo aprende os rótulos; nenhuma ferramenta é executada.';
+  $('intentHint').hidden=!($('dataSource').value.includes('imob-ai-intent-dataset-pt')||($('dataSource').value==='hub'&&$('dataUrl').value.includes('imob-ai-intent-dataset-pt')));
+}
+function setupSourcePicker(id,onPick){
+  const trigger=$(id),menu=$(id+'Menu'),options=[...menu.querySelectorAll('[role=option]')];
+  function close(refocus=false){
+    if(menu.hidden)return;
+    menu.hidden=true;
+    menu.classList.remove('open');
+    trigger.setAttribute('aria-expanded','false');
+    if(refocus)trigger.focus();
+  }
+  function choose(option){
+    trigger.value=option.value;
+    $(id+'Value').textContent=option.textContent;
+    for(const item of options)item.setAttribute('aria-selected',String(item===option));
+  }
+  function open(){
+    const bounds=trigger.getBoundingClientRect();
+    menu.hidden=false;
+    const bottom=Math.min(innerHeight,$('wizard').getBoundingClientRect().bottom);
+    menu.classList.toggle('above',bottom-bounds.bottom<menu.offsetHeight+12);
+    menu.classList.add('open');
+    trigger.setAttribute('aria-expanded','true');
+    options.find(item=>item.value===trigger.value).focus();
+  }
+  trigger.onclick=()=>menu.hidden?open():close(true);
+  trigger.onkeydown=e=>{
+    if(['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();open()}
+  };
+  for(const option of options)option.onclick=()=>{const changed=trigger.value!==option.value;choose(option);close(true);if(changed&&onPick)onPick();sources()};
+  menu.onkeydown=e=>{
+    const index=options.indexOf(document.activeElement);
+    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close(true);return}
+    if(e.key==='Tab'){close(true);return}
+    const targets={ArrowDown:(index+1)%options.length,ArrowUp:(index+options.length-1)%options.length,Home:0,End:options.length-1};
+    if(Object.hasOwn(targets,e.key)){e.preventDefault();options[targets[e.key]].focus()}
+  };
+  document.addEventListener('pointerdown',e=>{if(!trigger.parentElement.contains(e.target))close()});
+  $('wizard').addEventListener('close',()=>close());
+  $('setup').addEventListener('reset',()=>{close();choose(options[0])});
+  choose(options[0]);
+  return v=>{choose(options.find(o=>o.value===v)||options[0]);sources()};
+}
+$('dataUrl').addEventListener('input',sources);
+const pickers={dataSource:setupSourcePicker('dataSource'),baseSource:setupSourcePicker('baseSource'),
+  engine:setupSourcePicker('engine',()=>{baseModel=null}),stopPolicy:setupSourcePicker('stopPolicy'),llmSize:setupSourcePicker('llmSize')};
+$('browse').onclick=async()=>{
+  const button=$('browse');
+  button.disabled=true;
+  $('formError').textContent='';
+  try{
+    const result=await call('/local/folder-picker',{method:'POST',body:JSON.stringify({path:$('root').value.trim()})});
+    if(result.path)setRoot(result.path)
+  }catch(err){$('formError').textContent=err.message}
+  finally{button.disabled=false}
+};
+function showFile(){const f=$('file').files[0];$('fileName').textContent=f?f.name:'Escolher dataset';$('fileInfo').textContent=f?bytes(f.size):'Opcional · sem arquivo, usa 10 conversas de exemplo'}
+let baseModel=null;
+function baseModels(){
+  const list=PROJECTS.filter(p=>p.id&&!p.missing&&p.step>0&&p.checkpoint&&p.engine===$('engine').value),box=$('baseModels');
+  if(!list.length){box.replaceChildren(h('p','hint','Nenhum modelo treinado neste executor ainda. Treine um do zero ou use outra origem.'));return}
+  box.replaceChildren(...list.map(p=>{const b=h('button','place');b.type='button';b.setAttribute('aria-pressed',String(baseModel?.id===p.id));
+    const ico=h('span','ico');ico.append(icon(p.mode==='adapt'?'i-branch':'i-seed'));const t=h('span');t.style.minWidth='0';
+    t.append(h('b','',p.name),h('small','','#'+p.id.slice(0,6)+' · '+(p.best_acc!=null?(p.engine==='transformer-causal-v1'?'acerto/token ':'acerto ')+pf.format(p.best_acc)+' · ':'')+nf.format(p.step)+' passos · '+p.status.toLowerCase()));
+    b.append(ico,t);b.onclick=()=>{baseModel=p;baseModels()};return b}));
+}
+function openWizard(from){
+  from=from&&from.id&&from.path?from:null;
+  $('setup').reset();baseModel=from;
+  if(from){pickers.engine(from.engine||'conversa-softmax-v1');$('name').value=from.name.slice(0,82)+' · pós-treino';document.querySelector('input[name=mode][value=adapt]').checked=true;pickers.baseSource('lab')}
+  sources();$('browse').hidden=$('machine').value!=='local';
+  $('root').value=initialRoot(from);
+  places();showFile();step=0;screen();$('wizard').showModal();
+}
+$('add').onclick=openWizard;
+$('close').onclick=()=>$('wizard').close();
+$('wizard').addEventListener('cancel',e=>{if($('next').disabled)e.preventDefault()});
+$('back').onclick=()=>{step--;screen()};
+$('root').oninput=sync;
+document.querySelectorAll('input[name=mode]').forEach(r=>r.onchange=sources);
+$('file').onchange=showFile;
+const drop=$('drop');['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(t=>drop.addEventListener(t,()=>drop.classList.remove('over')));
+drop.addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer.files.length){$('file').files=e.dataTransfer.files;showFile()}});
+async function uploadFile(file,root,send,uploads){
+  const {upload}=await send({action:'upload_begin',root,size:file.size});
+  uploads.push({action:'upload_cancel',root,upload});
+  const chunk=4*1024*1024;
+  for(let offset=0;offset<file.size;offset+=chunk){
+    const data=new Uint8Array(await file.slice(offset,offset+chunk).arrayBuffer());
+    let binary='';
+    for(let i=0;i<data.length;i+=32768)binary+=String.fromCharCode(...data.subarray(i,i+32768));
+    const result=await send({action:'upload_chunk',root,upload,offset,data:btoa(binary)});
+    $('next').textContent='Enviando '+Math.round(result.received/file.size*100)+'%…';
+  }
+  return upload;
+}
+$('setup').onsubmit=async e=>{
+  e.preventDefault();
+  if($('next').disabled)return;
+  const machine=$('machine').value,uploads=[];
+  const send=payload=>call('/api/'+machine,{method:'POST',body:JSON.stringify(payload)});
+  try{
+    if(step===0&&!$('name').value.trim())throw Error('Dê um nome ao projeto.');
+    if(step===1){if(!$('root').value.trim())throw Error('Escolha ou informe a pasta do projeto.');rememberRoot($('root').value)}
+    if(step===2){
+      if($('stopPolicy').value==='epochs'&&(!$('epochCount').value||!$('epochCount').checkValidity()))throw Error('Informe de 1 a 10.000 épocas inteiras.');
+      if(isLLM()&&mode()==='adapt'&&!baseModel){
+        const repo=$('modelRepo').value.trim().replace(/^https:\/\/huggingface\.co\//,'').replace(/\/$/,'');
+        if(!/^[\w.-]+\/[\w.-]+$/.test(repo)||repo.startsWith('datasets/'))throw Error('Informe o MODELO base, por exemplo Qwen/Qwen2.5-Coder-7B-Instruct. O link do dataset vai no campo Dataset.');
+      }
+      if(isLLM()&&(!$('threads').value||!$('threads').checkValidity()))throw Error('Informe um número inteiro de threads.');
+      if(isLLM()&&$('maxExamples').value&&!$('maxExamples').checkValidity())throw Error('O limite de exemplos deve ser um inteiro a partir de 2.');
+      for(const kind of mode()==='adapt'&&!isLLM()?['data','base']:['data']){
+        if(!sourceName(kind))throw Error('Informe a origem de '+(kind==='data'?'dados.':'checkpoint.'));
+      }
+    }
+    if(step<3){step++;screen();return}
+    $('next').disabled=true;$('back').disabled=true;$('close').disabled=true;$('next').textContent='Criando…';
+    const request={action:'create',name:$('name').value,root:$('root').value.trim(),mode:mode(),engine:$('engine').value,stop_policy:$('stopPolicy').value};
+    if(request.stop_policy==='epochs')request.epochs=Number($('epochCount').value);
+    if(isLLM()){request.threads=Number($('threads').value);if($('maxExamples').value)request.max_examples=Number($('maxExamples').value);if(mode()==='train')request.size=$('llmSize').value}
+    if($('dataSource').value.startsWith('https://'))request.dataset_url=$('dataSource').value;
+    if($('dataSource').value==='hub')request.dataset_url=sourceName('data');
+    if($('dataSource').value==='upload'){request.dataset_file=true;request.dataset_name=$('file').files[0].name;request.dataset_upload=await uploadFile($('file').files[0],request.root,send,uploads)}
+    if(mode()==='adapt'&&isLLM()){if(baseModel)request.parent_id=baseModel.id;else request.model_repo=$('modelRepo').value.trim()}
+    else if(mode()==='adapt'){
+      if($('baseSource').value==='hub')request.base_url=sourceName('base');
+      else if($('baseSource').value==='upload')request.base_upload=await uploadFile($('baseFile').files[0],request.root,send,uploads);
+      else if($('baseSource').value==='lab'){request.base=baseModel.checkpoint;request.base_label=sourceName('base')}
+      else request.base=sourceName('base');
+    }
+    $('next').textContent='Importando…';
+    await send(request);
+    rememberRoot(request.root,machine);
+    $('wizard').close();lastView='';await refresh();
+  }catch(err){$('formError').textContent=err.message}
+  finally{for(const upload of uploads){try{await send(upload)}catch(err){console.warn(err)}}$('next').disabled=false;$('back').disabled=false;$('close').disabled=false;if(step===3)$('next').textContent='Criar projeto'}
+};
+
+document.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='n'&&!e.metaKey&&!e.ctrlKey&&!document.querySelector('dialog[open]')&&!isOpen()&&!document.body.classList.contains('studio-open')&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();openWizard()}});
+$('theme').onclick=()=>{const t=document.documentElement.dataset.theme==='light'?'dark':'light';document.documentElement.dataset.theme=t;localStorage.setItem('mlx-theme',t)};
+if(new URLSearchParams(location.search).get('tema'))document.documentElement.dataset.theme=new URLSearchParams(location.search).get('tema');
+/* ---------- executores: este computador + servidores SSH ---------- */
+let servers=[],suggestions=[],editing=null;
+const LOCAL={value:'local',name:'Neste computador',sub:'Executor local',icon:'i-home'};
+const machines=()=>[LOCAL,...servers.map(s=>({value:s.id,name:s.name,icon:'i-server',server:s,
+  sub:(s.user?s.user+'@':'')+s.host+(s.port&&s.port!=22?':'+s.port:''),title:s.info?`${s.info.host} · ${s.info.system} · Python ${s.info.python}`:''}))];
+const pk={root:$('picker'),btn:$('pickerBtn'),menu:$('pickerMenu')};
+const isOpen=()=>pk.menu.classList.contains('open');
+function renderMenu(){
+  const list=h('div');list.setAttribute('role','listbox');list.setAttribute('aria-label','Executor');
+  for(const m of machines()){
+    const row=h('div','opt-row'),o=h('button','opt');o.type='button';o.setAttribute('role','option');o.tabIndex=-1;o.dataset.v=m.value;
+    o.setAttribute('aria-selected',String(m.value===$('machine').value));
+    const ico=h('span','ico');ico.append(icon(m.icon));const t=h('span');t.append(h('b','',m.name),h('small','',m.sub));
+    if(m.title)o.title=m.title;o.append(ico,t,icon('i-check','icon check'));o.onclick=()=>choose(m.value);row.append(o);
+    if(m.server){const e=h('button','opt-edit');e.type='button';e.tabIndex=-1;e.title='Editar servidor';e.setAttribute('aria-label','Editar '+m.name);
+      e.append(icon('i-edit'));e.onclick=()=>{closeMenu(false);openServer(m.server)};row.append(e)}
+    list.append(row);
+  }
+  const add=h('button','opt add-srv');add.type='button';add.tabIndex=-1;const ai=h('span','ico');ai.append(icon('i-plus'));
+  const at=h('span');at.append(h('b','','Adicionar servidor'),h('small','','Conexão SSH por chave'));add.append(ai,at);
+  add.onclick=()=>{closeMenu(false);openServer()};
+  pk.menu.replaceChildren(h('div','menu-head','Executar em'),list,h('div','menu-sep'),add);
+}
+const navItems=()=>[...pk.menu.querySelectorAll('.opt,.opt-edit')];
+function openMenu(){renderMenu();pk.menu.classList.add('open');pk.btn.setAttribute('aria-expanded','true');
+  (pk.menu.querySelector('.opt[aria-selected=true]')||navItems()[0])?.focus()}
+function closeMenu(refocus){if(!isOpen())return;pk.menu.classList.remove('open');pk.btn.setAttribute('aria-expanded','false');if(refocus)pk.btn.focus()}
+function select(v){
+  const m=machines().find(x=>x.value===v)||LOCAL;
+  $('machine').value=m.value;$('pickerLabel').textContent=m.name;
+  resetHeaderTelemetry('Aguardando medição…');$('stTelemetryMachine').textContent=m.value==='local'?'Local':m.name;$('stTelemetryMachine').title=m.name;$('stExecName').textContent=m.name;
+  pk.btn.querySelector('use').setAttribute('href',m.server?'#i-server':'#i-cpu');
+  localStorage.setItem('mlx-machine',m.value);lastView='';PROJECTS=[];folders=[];$('projects').replaceChildren();refresh();
+}
+function choose(v){closeMenu(true);if(v!==$('machine').value)select(v)}
+pk.btn.onclick=()=>isOpen()?closeMenu(false):openMenu();
+pk.btn.addEventListener('keydown',e=>{if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();openMenu()}});
+pk.menu.addEventListener('keydown',e=>{
+  const opts=navItems(),i=opts.indexOf(document.activeElement);
+  const go=n=>{e.preventDefault();opts[(n+opts.length)%opts.length]?.focus()};
+  if(e.key==='ArrowDown')go(i+1);else if(e.key==='ArrowUp')go(i-1);
+  else if(e.key==='Home')go(0);else if(e.key==='End')go(opts.length-1);
+  else if(e.key==='Escape'){e.preventDefault();closeMenu(true)}
+  else if(e.key==='Tab')closeMenu(false);
+});
+document.addEventListener('pointerdown',e=>{if(isOpen()&&!pk.root.contains(e.target))closeMenu(false)});
+window.addEventListener('blur',()=>closeMenu(false));
+window.addEventListener('resize',()=>closeMenu(false));
+
+async function loadServers(){
+  const d=await call('/servers');servers=d.servers||[];suggestions=d.suggestions||[];
+  $('hostList').replaceChildren(...suggestions.map(a=>new Option(a,a)));if(isOpen())renderMenu();
+}
+function openServer(s){
+  editing=s||null;$('srvForm').reset();
+  $('srvTitle').textContent=s?'Editar servidor':'Adicionar servidor';
+  $('srvName').value=s?.name||'';$('srvHost').value=s?.host||'';$('srvPort').value=s&&s.port!=22?s.port:'';
+  $('srvUser').value=s?.user||'';$('srvKey').value=s?.key||'';$('srvDelete').hidden=!s;$('srvError').textContent='';
+  $('srvAliases').replaceChildren(...suggestions.slice(0,8).map(a=>{const b=h('button','alias',a);b.type='button';
+    b.onclick=()=>{$('srvHost').value=a;if(!$('srvName').value.trim())$('srvName').value=a;$('srvHost').focus()};return b}));
+  $('srvAliasRow').hidden=!suggestions.length;
+  $('server').showModal();setTimeout(()=>$('srvName').focus(),30);
+}
+$('srvClose').onclick=()=>$('server').close();
+$('srvCancel').onclick=()=>$('server').close();
+$('srvForm').onsubmit=async e=>{
+  e.preventDefault();const b=$('srvSave');$('srvError').textContent='';
+  const body={id:editing?.id,name:$('srvName').value.trim(),host:$('srvHost').value.trim(),port:$('srvPort').value||22,user:$('srvUser').value.trim(),key:$('srvKey').value.trim()};
+  if(!body.name){$('srvError').textContent='Dê um nome ao servidor.';return $('srvName').focus()}
+  if(!body.host){$('srvError').textContent='Informe o endereço ou um alias SSH.';return $('srvHost').focus()}
+  b.disabled=true;b.textContent='Conectando…';
+  try{const d=await call('/servers',{method:'POST',body:JSON.stringify(body)});await loadServers();$('server').close();select(d.server.id)}
+  catch(err){$('srvError').textContent=err.message}
+  finally{b.disabled=false;b.textContent='Testar e salvar'}
+};
+$('srvDelete').onclick=async()=>{
+  if(!editing||!confirm(`Remover "${editing.name}" do painel?\nOs projetos e arquivos no servidor não são apagados.`))return;
+  try{const id=editing.id;await call('/servers/'+id,{method:'DELETE'});await loadServers();$('server').close();if($('machine').value===id)select('local')}
+  catch(err){$('srvError').textContent=err.message}
+};
+
+loadServers().then(()=>{const v=localStorage.getItem('mlx-machine');if(v&&v!=='local'&&servers.some(s=>s.id===v))select(v);
+  if(location.hash==='#servidor')openServer();if(location.hash==='#menu')openMenu()}).catch(e=>$('error').textContent=e.message);
+refresh().then(()=>{if(location.hash==='#novo')openWizard()});setInterval(refresh,2000);
+</script>
+<script src="vendor/markdown-it.min.js"></script>
+<script src="studio.js"></script>
+</body>
+</html>

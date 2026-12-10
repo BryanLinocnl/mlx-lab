@@ -1,0 +1,18 @@
+diff --git a/conversion/gpt2.py b/conversion/gpt2.py
+index 4ec8f05..f4de2d6 100644
+--- a/conversion/gpt2.py
++++ b/conversion/gpt2.py
+@@ -15,6 +15,13 @@ from .base import ModelBase, TextModel, gguf, logger
+ class GPT2Model(TextModel):
+     model_arch = gguf.MODEL_ARCH.GPT2
+ 
++    def get_vocab_base_pre(self, tokenizer):
++        # MLX Lab: own byte-level GPT-2 BPE vocabulary; the regex is GPT-2
++        # and prompts are submitted as token ids by the executor.
++        if self.hparams.get("mlx_lab_bytelevel"):
++            return "gpt-2"
++        return super().get_vocab_base_pre(tokenizer)
++
+     def set_gguf_parameters(self):
+         self.gguf_writer.add_block_count(self.block_count)
+         self.gguf_writer.add_context_length(self.hparams["n_ctx"])
